@@ -22,16 +22,26 @@ Open [StepWise.html](StepWise.html) in any modern web browser.
 
 ### Keyboard Shortcuts
 
+`Mod` is ⌘ on macOS and Ctrl elsewhere. Press `?` in the app for the full list.
+
 | Key | Action |
 |-----|--------|
-| Arrow Up/Down | Navigate between siblings |
-| Arrow Left | Go to parent |
-| Arrow Right | Go to first child |
-| Space | Expand/collapse node |
-| Enter | Add child node |
-| F2 | Rename node |
-| Delete | Remove node |
-| 1/2/3 | Set status (New/In Progress/Done) |
-| Ctrl+Z | Undo |
-| Ctrl+Y | Redo |
-| Ctrl+F | Search |
+| ↑ / ↓ (or k / j) | Previous / next visible task |
+| ← (or h) | Collapse, or go to parent |
+| → (or l) | Expand, or go to first subtask |
+| Space | Expand/collapse |
+| Enter | New task below (inline) |
+| Shift+Enter | New subtask |
+| Tab / Shift+Tab | Indent / outdent |
+| e or F2 | Rename inline |
+| d | Edit description |
+| Delete / Backspace | Delete task (undo from the toast or with Mod+Z) |
+| 1 / 2 / 3, x | Set status New / In Progress / Done, toggle done |
+| Alt+↑ / Alt+↓ | Move task up / down |
+| Mod+Z, Mod+Shift+Z | Undo, redo |
+| / or Mod+F | Search |
+| Mod+K | Command palette |
+| v | Switch outline / timeline |
+| Mod+\ | Toggle sidebar |
+
+While typing a task name: Enter saves and starts the next task, Tab / Shift+Tab indent / outdent, Esc cancels.

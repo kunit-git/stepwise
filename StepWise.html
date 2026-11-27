@@ -1,814 +1,766 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>StepWise</title>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>StepWise</title>
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
+        :root {
+            --bg: #fbfbfa;
+            --panel: #f4f4f2;
+            --surface: #ffffff;
+            --hover: rgba(15, 20, 30, 0.045);
+            --border: #e7e7e4;
+            --border-strong: #d6d6d2;
+            --text: #1d2026;
+            --muted: #656a73;
+            --faint: #9b9fa6;
+            --accent: #5b5bd6;
+            --accent-soft: rgba(91, 91, 214, 0.11);
+            --accent-faint: rgba(91, 91, 214, 0.05);
+            --new: #a3a7ae;
+            --progress: #d4940a;
+            --done: #2e9a5a;
+            --new-soft: rgba(163, 167, 174, 0.16);
+            --progress-soft: rgba(212, 148, 10, 0.15);
+            --done-soft: rgba(46, 154, 90, 0.14);
+            --match: rgba(255, 200, 0, 0.38);
+            --shadow: 0 1px 2px rgba(0,0,0,0.05), 0 8px 28px rgba(0,0,0,0.12);
+            --toast-bg: #1d2026;
+            --toast-fg: #f3f3f4;
+            --row-h: 30px;
+            --indent: 22px;
+            --font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+            --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+            color-scheme: light;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #161618;
+                --panel: #1b1b1e;
+                --surface: #222226;
+                --hover: rgba(255, 255, 255, 0.05);
+                --border: #2b2b30;
+                --border-strong: #3a3a41;
+                --text: #e9e9ec;
+                --muted: #a0a0a9;
+                --faint: #6f6f78;
+                --accent: #8d8dff;
+                --accent-soft: rgba(141, 141, 255, 0.17);
+                --accent-faint: rgba(141, 141, 255, 0.07);
+                --new: #74747d;
+                --progress: #e5a823;
+                --done: #3fb872;
+                --new-soft: rgba(116, 116, 125, 0.22);
+                --progress-soft: rgba(229, 168, 35, 0.17);
+                --done-soft: rgba(63, 184, 114, 0.16);
+                --match: rgba(255, 200, 0, 0.28);
+                --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 12px 36px rgba(0,0,0,0.5);
+                --toast-bg: #ececef;
+                --toast-fg: #1d2026;
+                color-scheme: dark;
+            }
         }
 
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html, body { height: 100%; }
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            height: 100vh;
-            padding: 0;
+            font: 14px/1.45 var(--font);
+            background: var(--bg);
+            color: var(--text);
             overflow: hidden;
+            -webkit-font-smoothing: antialiased;
         }
 
-        #container {
+        button, input, textarea { font: inherit; color: inherit; }
+
+        kbd {
+            display: inline-block;
+            min-width: 18px;
+            padding: 0 5px;
+            font: 11px/17px var(--mono);
+            text-align: center;
+            color: var(--muted);
+            background: var(--surface);
+            border: 1px solid var(--border-strong);
+            border-bottom-width: 2px;
+            border-radius: 4px;
+        }
+        kbd + kbd { margin-left: 2px; }
+
+        /* ---------- Layout ---------- */
+        #app {
+            display: grid;
+            grid-template-columns: 236px 1fr;
+            height: 100vh;
+        }
+        body.sidebar-collapsed #app { grid-template-columns: 0 1fr; }
+        body.sidebar-collapsed #sidebar { visibility: hidden; }
+
+        #sidebar {
+            background: var(--panel);
+            border-right: 1px solid var(--border);
             display: flex;
-            height: 100vh;
-            background: white;
-            overflow: hidden;
-        }
-
-        #controls {
-            width: 280px;
-            min-width: 280px;
-            background: #f8f9fa;
-            padding: 20px;
-            border-right: 1px solid #dee2e6;
+            flex-direction: column;
+            gap: 20px;
+            padding: 14px 10px 10px;
             overflow-y: auto;
+            overflow-x: hidden;
         }
 
-        #controls h2 {
-            color: #495057;
-            margin-bottom: 15px;
-            font-size: 1.3em;
+        #main {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            min-height: 0;
+        }
+
+        /* ---------- Sidebar ---------- */
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 2px 8px;
+            font-weight: 650;
+            font-size: 15px;
+            letter-spacing: -0.01em;
+        }
+        .brand svg { color: var(--accent); }
+
+        .side-section { display: flex; flex-direction: column; gap: 1px; }
+        .side-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 8px;
+            margin-bottom: 4px;
+            height: 22px;
+            font-size: 11px;
             font-weight: 600;
-        }
-
-        #controls .control-section {
-            margin-bottom: 20px;
-            padding-bottom: 20px;
-            border-bottom: 1px solid #dee2e6;
-        }
-
-        #controls .control-section:last-child {
-            border-bottom: none;
-        }
-
-        #controls .section-title {
-            font-size: 0.85em;
-            color: #6c757d;
             text-transform: uppercase;
-            font-weight: 600;
-            margin-bottom: 10px;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.06em;
+            color: var(--faint);
         }
 
-        #tasklist {
+        .side-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            padding: 5px 8px;
+            border: none;
+            border-radius: 6px;
+            background: transparent;
+            text-align: left;
+            font-size: 13.5px;
+            color: var(--text);
+            cursor: pointer;
+        }
+        .side-item:hover { background: var(--hover); }
+        .side-item.active { background: var(--surface); box-shadow: 0 0 0 1px var(--border); font-weight: 550; }
+        .side-item .label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .side-item .trail { color: var(--faint); font: 11.5px var(--mono); }
+        .side-item .x {
+            visibility: hidden;
+            border: none;
+            background: transparent;
+            color: var(--faint);
+            cursor: pointer;
+            padding: 0 4px;
+            border-radius: 4px;
+            font-size: 14px;
+            line-height: 18px;
+        }
+        .side-item:hover .x { visibility: visible; }
+        .side-item .x:hover { color: var(--text); background: var(--hover); }
+        .side-item svg { flex: none; color: var(--muted); }
+
+        .segmented {
+            display: flex;
+            padding: 2px;
+            gap: 2px;
+            border-radius: 8px;
+            background: var(--hover);
+        }
+        .segmented button {
             flex: 1;
-            padding: 30px;
-            overflow: auto;
-            height: 100vh;
+            padding: 4px 8px;
+            border: none;
+            border-radius: 6px;
+            background: transparent;
+            color: var(--muted);
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .segmented button.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.08), 0 0 0 1px var(--border); }
+
+        .snapshot-form { display: flex; gap: 4px; padding: 0 2px 4px; }
+        .snapshot-form input {
+            flex: 1;
+            min-width: 0;
+            padding: 4px 8px;
+            font-size: 12.5px;
+            border: 1px solid var(--border-strong);
+            border-radius: 6px;
+            background: var(--surface);
             outline: none;
         }
+        .snapshot-form input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+        #snapshotList { max-height: 200px; overflow-y: auto; }
+        .snapshot-item .meta { display: block; color: var(--faint); font-size: 11px; }
+        .side-empty { padding: 2px 8px; font-size: 12px; color: var(--faint); }
 
-        .node {
-            padding: 8px 12px;
-            margin: 5px;
-            border-radius: 8px;
+        .side-footer { margin-top: auto; }
+
+        .btn {
+            padding: 4px 10px;
+            font-size: 12.5px;
+            border: 1px solid var(--border-strong);
+            border-radius: 6px;
+            background: var(--surface);
             cursor: pointer;
-            display: flex;
-            align-items: flex-start;
-            gap: 8px;
-            font-weight: 500;
-            font-size: 0.95em;
-            transition: all 0.2s ease;
-            user-select: none;
         }
-
-        .node:hover {
-            transform: translateX(2px);
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-
-        .expand-collapse-btn {
-            flex-shrink: 0;
-            width: 24px;
-            height: 24px;
-            padding: 0;
-            margin: 0;
-            margin-top: 2px;
-            display: flex;
+        .btn:hover { background: var(--hover); }
+        .icon-btn {
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.2em;
-            line-height: 1;
-            background: rgba(0,0,0,0.1);
+            gap: 6px;
+            height: 28px;
+            min-width: 28px;
+            padding: 0 6px;
             border: none;
-            border-radius: 4px;
+            border-radius: 6px;
+            background: transparent;
+            color: var(--muted);
             cursor: pointer;
-            transition: all 0.2s ease;
+            font-size: 12.5px;
         }
+        .icon-btn:hover:not(:disabled) { background: var(--hover); color: var(--text); }
+        .icon-btn:disabled { opacity: 0.35; cursor: default; }
 
-        .expand-collapse-btn:hover {
-            background: rgba(0,0,0,0.2);
-            transform: scale(1.1);
-        }
-
-        .node-text {
-            flex-grow: 1;
-            min-width: 0;
-            word-wrap: break-word;
-            overflow-wrap: break-word;
-            line-height: 1.4;
-        }
-
-        .node-actions {
-            flex-shrink: 0;
-            display: flex;
-            gap: 5px;
-            align-items: flex-start;
-            padding-top: 2px;
-        }
-
-        .leaf.new {
-            background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
-            color: #495057;
-        }
-        .leaf.in-progress {
-            background: linear-gradient(135deg, #fff3cd 0%, #ffc107 100%);
-            color: #856404;
-        }
-        .leaf.done {
-            background: linear-gradient(135deg, #d4edda 0%, #28a745 100%);
-            color: #155724;
-        }
-        .parent.new {
-            background: linear-gradient(135deg, #d6d8db 0%, #ced4da 100%);
-            color: #343a40;
-            font-weight: 600;
-        }
-        .parent.in-progress {
-            background: linear-gradient(135deg, #ffe69c 0%, #ffca2c 100%);
-            color: #664d03;
-            font-weight: 600;
-        }
-        .parent.done {
-            background: linear-gradient(135deg, #badbcc 0%, #198754 100%);
-            color: #0a3622;
-            font-weight: 600;
-        }
-
-        .node-container {
-            border: 2px solid #e9ecef;
-            padding: 8px;
-            margin: 8px 0;
-            border-radius: 10px;
-            display: block;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            background: white;
-        }
-
-        .node-container.selected {
-            border: 2px solid #667eea;
-            background: #f8f9ff;
-            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
-        }
-
-        .node-container.dragging {
-            opacity: 0.6;
-            transform: scale(0.98);
-            background-color: #f8f9fa;
-        }
-
-        .node-container.drag-over {
-            border: 2px dashed #667eea;
-            background-color: #f0f4ff;
-            transform: scale(1.02);
-        }
-
-        button {
-            margin: 5px 0;
-            padding: 10px 16px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 500;
-            font-size: 0.9em;
-            transition: all 0.2s ease;
-            background: #667eea;
-            color: white;
-        }
-
-        button:hover {
-            background: #5568d3;
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
-        }
-
-        button:active {
-            transform: translateY(0);
-        }
-
-        .node button {
-            padding: 4px 8px;
-            font-size: 0.8em;
-            background: rgba(0,0,0,0.1);
-            color: inherit;
-            margin-left: 8px;
-        }
-
-        .node button:hover {
-            background: rgba(0,0,0,0.2);
-        }
-
-        input, textarea, select {
-            margin: 5px 0;
-            padding: 10px;
-            border: 1px solid #ced4da;
-            border-radius: 6px;
-            font-size: 0.9em;
-            font-family: inherit;
-            transition: all 0.2s ease;
-        }
-
-        input:focus, textarea:focus, select:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-        }
-
-        #controls button, #controls input {
-            width: 100%;
-        }
-
-        #searchBox {
-            width: 100%;
-            margin-bottom: 10px;
-        }
-
-        #projectSelect {
-            width: 100%;
-            margin: 5px 0;
-            padding: 8px 10px;
-            border: 1px solid #ced4da;
-            border-radius: 6px;
-            font-size: 0.9em;
-            font-family: inherit;
-            background: #fff;
-            color: #212529;
-            cursor: pointer;
-        }
-        #projectSelect:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
-        }
-
-        .snapshot-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 4px 2px;
-            border-bottom: 1px solid #dee2e6;
-            font-size: 11px;
-            gap: 4px;
-        }
-        .snapshot-item:last-child { border-bottom: none; }
-        .snapshot-info { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-        .snapshot-name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .snapshot-meta { color: #6c757d; font-size: 10px; }
-        .snapshot-actions { display: flex; gap: 2px; flex-shrink: 0; }
-        .snapshot-actions button { padding: 2px 5px; font-size: 11px; }
-
-        .keyboard-hint {
-            font-size: 0.75em;
-            color: #6c757d;
-            margin-top: 15px;
-            padding: 10px;
-            background: #e9ecef;
-            border-radius: 6px;
-            line-height: 1.6;
-        }
-
-        .keyboard-hint kbd {
-            background: white;
-            padding: 2px 6px;
-            border-radius: 3px;
-            border: 1px solid #ced4da;
-            font-family: monospace;
-            font-size: 0.9em;
-        }
-
-        select {
-            cursor: pointer;
-        }
-
-        .node-description {
-            font-size: 0.85em;
-            color: #6c757d;
-            margin: 5px 0 5px 0;
-            padding: 8px;
-            background: #f8f9fa;
-            border-radius: 6px;
-            font-style: italic;
-            display: none;
-        }
-
-        .node-description.visible {
-            display: block;
-        }
-
-        .undo-redo-container {
-            display: flex;
-            gap: 5px;
-        }
-
-        .undo-redo-container button {
-            flex: 1;
-        }
-
-        .stats-container {
-            background: #e7f3ff;
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 15px;
-        }
-
-        .stats-container .stat-item {
-            display: flex;
-            justify-content: space-between;
-            margin: 5px 0;
-            font-size: 0.9em;
-        }
-
-        .stats-container .stat-label {
-            color: #495057;
-            font-weight: 500;
-        }
-
-        .stats-container .stat-value {
-            color: #667eea;
-            font-weight: 600;
-        }
-
-        .highlight {
-            background-color: #fff176 !important;
-            animation: highlightFade 2s ease-in-out;
-        }
-
-        @keyframes highlightFade {
-            0% { background-color: #fff176; }
-            100% { background-color: transparent; }
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        #importFile {
-            padding: 8px;
-            background: white;
-        }
-
-        /* Timeline View Styles */
-        .view-toggle {
-            display: flex;
-            gap: 5px;
-            margin-bottom: 15px;
-        }
-
-        .view-toggle button {
-            flex: 1;
-            padding: 8px 12px;
-            font-size: 0.85em;
-        }
-
-        .view-toggle button.active {
-            background: #5568d3;
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.2);
-        }
-
-        .timeline-container {
-            position: relative;
-            min-height: 200px;
-            padding: 20px;
-            overflow-x: auto;
-        }
-
-        .timeline-lane {
-            position: relative;
-            height: 40px;
-            margin: 4px 0;
-            background: #f8f9fa;
-            border-radius: 4px;
-        }
-
-        .timeline-bar {
-            position: absolute;
-            height: 32px;
-            top: 4px;
-            border-radius: 6px;
+        /* ---------- Top bar ---------- */
+        #topbar {
             display: flex;
             align-items: center;
-            padding: 0 10px;
-            font-size: 0.85em;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            overflow: hidden;
-            white-space: nowrap;
+            gap: 14px;
+            height: 52px;
+            padding: 0 16px 0 14px;
+            border-bottom: 1px solid var(--border);
+            flex: none;
+        }
+        #projectTitle {
+            min-width: 60px;
+            max-width: 360px;
+            padding: 3px 6px;
+            border: none;
+            border-radius: 6px;
+            background: transparent;
+            font-size: 16px;
+            font-weight: 650;
+            letter-spacing: -0.01em;
+            outline: none;
             text-overflow: ellipsis;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            border: 2px solid transparent;
         }
+        #projectTitle:hover { background: var(--hover); }
+        #projectTitle:focus { background: var(--surface); box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-soft); }
 
-        .timeline-bar:hover {
-            transform: translateY(-1px);
-            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
-        }
-
-        .timeline-bar.selected {
-            border: 2px solid #667eea;
-            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
-        }
-
-        .timeline-bar.leaf.new {
-            background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
-            color: #495057;
-        }
-
-        .timeline-bar.leaf.in-progress {
-            background: linear-gradient(135deg, #fff3cd 0%, #ffc107 100%);
-            color: #856404;
-        }
-
-        .timeline-bar.leaf.done {
-            background: linear-gradient(135deg, #d4edda 0%, #28a745 100%);
-            color: #155724;
-        }
-
-        .timeline-bar.parent.new {
-            background: linear-gradient(135deg, rgba(214,216,219,0.4) 0%, rgba(206,212,218,0.4) 100%);
-            color: #343a40;
-            box-shadow: none;
-            border: 1px solid rgba(206,212,218,0.5);
-        }
-
-        .timeline-bar.parent.in-progress {
-            background: linear-gradient(135deg, rgba(255,230,156,0.4) 0%, rgba(255,202,44,0.4) 100%);
-            color: #664d03;
-            box-shadow: none;
-            border: 1px solid rgba(255,202,44,0.5);
-        }
-
-        .timeline-bar.parent.done {
-            background: linear-gradient(135deg, rgba(186,219,204,0.4) 0%, rgba(25,135,84,0.4) 100%);
-            color: #0a3622;
-            box-shadow: none;
-            border: 1px solid rgba(25,135,84,0.5);
-        }
-
-        .timeline-header {
+        .summary {
             display: flex;
-            margin-bottom: 10px;
-            padding: 0 20px;
-            font-size: 0.8em;
-            color: #6c757d;
+            align-items: center;
+            gap: 10px;
+            color: var(--muted);
+            font: 12px var(--mono);
+            white-space: nowrap;
         }
-
-        .timeline-scale {
-            display: flex;
-            flex: 1;
-            border-bottom: 1px solid #dee2e6;
-            padding-bottom: 5px;
+        .progress {
+            width: 120px;
+            height: 5px;
+            border-radius: 3px;
+            background: var(--border);
+            overflow: hidden;
         }
+        .progress > span { display: block; height: 100%; background: var(--done); border-radius: 3px; transition: width 0.25s ease; }
 
-        .timeline-scale-mark {
-            flex: 1;
-            text-align: center;
-            border-left: 1px solid #dee2e6;
-        }
+        .spacer { flex: 1; }
 
-        .timeline-scale-mark:first-child {
-            border-left: none;
-        }
-
-        .timeline-lanes-container {
+        .search {
             position: relative;
+            display: flex;
+            align-items: center;
         }
+        .search svg { position: absolute; left: 9px; color: var(--faint); pointer-events: none; }
+        .search kbd { position: absolute; right: 7px; pointer-events: none; }
+        #searchBox {
+            width: 220px;
+            height: 30px;
+            padding: 0 30px 0 30px;
+            font-size: 13px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: var(--panel);
+            outline: none;
+            transition: width 0.15s ease;
+        }
+        #searchBox:focus { width: 280px; background: var(--surface); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+        #searchBox:focus + kbd, #searchBox:not(:placeholder-shown) + kbd { display: none; }
 
-        .timeline-grid-line {
+        /* ---------- Outline ---------- */
+        #tasklist {
+            flex: 1;
+            overflow: auto;
+            outline: none;
+            padding: 10px 16px 40px 10px;
+        }
+        .outline { max-width: 1040px; }
+
+        .row {
+            position: relative;
+            display: flex;
+            align-items: flex-start;
+            min-height: var(--row-h);
+            padding: 0 10px 0 6px;
+            border-radius: 6px;
+            cursor: default;
+            user-select: none;
+        }
+        .row:hover { background: var(--hover); }
+        .row.selected { background: var(--accent-faint); }
+        #tasklist:focus-within .row.selected { background: var(--accent-soft); }
+        #tasklist:focus-within .row.selected::before {
+            content: '';
             position: absolute;
+            left: 0;
+            top: 5px;
+            bottom: 5px;
+            width: 3px;
+            border-radius: 2px;
+            background: var(--accent);
+        }
+        .row.editing, #tasklist:focus-within .row.editing { background: var(--surface); box-shadow: inset 0 0 0 1px var(--accent), 0 0 0 3px var(--accent-soft); }
+        .row.editing::before { display: none; }
+
+        .guide { flex: none; width: var(--indent); align-self: stretch; position: relative; }
+        .guide::before {
+            content: '';
+            position: absolute;
+            left: 10px;
             top: 0;
             bottom: 0;
             width: 1px;
-            background: #e9ecef;
-            pointer-events: none;
+            background: var(--border);
+        }
+        .row.selected .guide::before { background: var(--border-strong); }
+
+        .chev {
+            flex: none;
+            width: 20px;
+            height: var(--row-h);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--faint);
+            border-radius: 4px;
+        }
+        .chev svg { transition: transform 0.12s ease; }
+        .chev.open svg { transform: rotate(90deg); }
+        .chev.has { cursor: pointer; }
+        .chev.has:hover { color: var(--text); }
+
+        .status {
+            flex: none;
+            width: 18px;
+            height: var(--row-h);
+            margin: 0 8px 0 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .row.leaf .status { cursor: pointer; }
+        .dot {
+            --c: var(--new);
+            position: relative;
+            display: block;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            border: 1.6px solid var(--c);
+            padding: 2px;
+            background-clip: content-box;
+        }
+        .in-progress > .status .dot { --c: var(--progress); }
+        .done > .status .dot { --c: var(--done); }
+        .leaf.in-progress .dot { background-image: conic-gradient(var(--c) 0 180deg, transparent 0); }
+        .parent .dot { background-image: conic-gradient(var(--c) calc(var(--p, 0) * 1%), transparent 0); }
+        .done > .status .dot { background: var(--c); padding: 0; }
+        .done > .status .dot::after {
+            content: '';
+            position: absolute;
+            left: 4.1px;
+            top: 1.6px;
+            width: 3.4px;
+            height: 7px;
+            border: solid var(--surface);
+            border-width: 0 1.7px 1.7px 0;
+            transform: rotate(45deg);
+        }
+        .row.leaf .status:hover .dot { box-shadow: 0 0 0 3px var(--hover); }
+
+        .body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+        .name {
+            padding: 5px 0;
+            line-height: 20px;
+            overflow-wrap: anywhere;
+        }
+        .parent .name { font-weight: 600; }
+        .leaf.done .name { color: var(--faint); text-decoration: line-through; text-decoration-color: var(--border-strong); }
+        .name mark { background: var(--match); color: inherit; border-radius: 2px; padding: 0 1px; }
+        .row.context .name { color: var(--faint); }
+
+        .desc {
+            margin: -3px 0 6px;
+            font-size: 12.5px;
+            line-height: 18px;
+            color: var(--muted);
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
         }
 
-        .timeline-bar-label {
-            color: #343a40;
+        .edit {
+            width: 100%;
+            padding: 5px 0;
+            line-height: 20px;
+            border: none;
+            outline: none;
+            background: transparent;
+            user-select: text;
         }
-        .timeline-bar-label.in-progress {
-            color: #664d03;
+        .parent .edit { font-weight: 600; }
+        .edit::placeholder { color: var(--faint); font-weight: 400; }
+        textarea.edit-desc {
+            width: 100%;
+            margin: -3px 0 6px;
+            padding: 4px 6px;
+            font-size: 12.5px;
+            line-height: 18px;
+            color: var(--muted);
+            border: 1px dashed var(--border-strong);
+            border-radius: 5px;
+            outline: none;
+            resize: none;
+            background: transparent;
+            overflow: hidden;
+            user-select: text;
         }
-        .timeline-bar-label.done {
-            color: #0a3622;
-        }
+        textarea.edit-desc:focus { border-style: solid; border-color: var(--accent); color: var(--text); }
 
-        /* Help Modal Styles */
-        .modal-overlay {
+        .meta {
+            flex: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            height: var(--row-h);
+            margin-left: 16px;
+            font: 11.5px var(--mono);
+            color: var(--faint);
+        }
+        .meta .progress { width: 56px; height: 4px; }
+        .meta .count { min-width: 36px; text-align: right; }
+
+        .row.dragging { opacity: 0.4; }
+        .row.drop-target { background: var(--accent-soft); box-shadow: inset 0 0 0 1.5px var(--accent); }
+        .outline.drop-root { box-shadow: inset 0 -2px 0 var(--accent); }
+
+        .empty {
+            max-width: 420px;
+            margin: 14vh auto 0;
+            text-align: center;
+            color: var(--muted);
+        }
+        .empty h3 { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+        .empty p { font-size: 13px; line-height: 2; }
+
+        /* ---------- Status bar ---------- */
+        #statusbar {
+            flex: none;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            height: 32px;
+            padding: 0 16px;
+            border-top: 1px solid var(--border);
+            font-size: 12px;
+            color: var(--muted);
+            white-space: nowrap;
+            overflow: hidden;
+        }
+        #statusHints { display: flex; gap: 14px; overflow: hidden; }
+        .hint { display: inline-flex; align-items: center; gap: 5px; }
+        #breadcrumb { margin-left: auto; color: var(--faint); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+        #breadcrumb b { color: var(--muted); font-weight: 500; }
+
+        /* ---------- Overlays ---------- */
+        .overlay {
             display: none;
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.5);
+            inset: 0;
             z-index: 1000;
+            background: rgba(10, 12, 16, 0.32);
             justify-content: center;
-            align-items: center;
+            align-items: flex-start;
+            padding-top: 14vh;
         }
-
-        .modal-overlay.visible {
+        .overlay.visible { display: flex; }
+        .dialog {
+            width: min(580px, 92vw);
+            max-height: 72vh;
             display: flex;
+            flex-direction: column;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
         }
 
-        .modal-content {
-            background: white;
-            border-radius: 15px;
-            padding: 30px;
-            max-width: 600px;
-            max-height: 80vh;
-            overflow-y: auto;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-            position: relative;
-        }
-
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            padding-bottom: 15px;
-            border-bottom: 2px solid #dee2e6;
-        }
-
-        .modal-header h2 {
-            margin: 0;
-            color: #495057;
-            font-size: 1.5em;
-        }
-
-        .modal-close {
-            background: #dc3545;
-            color: white;
+        #paletteInput {
+            padding: 14px 16px;
+            font-size: 15px;
             border: none;
-            border-radius: 50%;
-            width: 32px;
-            height: 32px;
-            font-size: 1.2em;
-            cursor: pointer;
+            border-bottom: 1px solid var(--border);
+            background: transparent;
+            outline: none;
+        }
+        #paletteList { overflow-y: auto; padding: 6px; }
+        .cmd {
             display: flex;
             align-items: center;
-            justify-content: center;
-            padding: 0;
-            transition: all 0.2s ease;
+            gap: 10px;
+            padding: 7px 10px;
+            border-radius: 7px;
+            font-size: 13.5px;
+            cursor: pointer;
         }
+        .cmd .label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .cmd .group { color: var(--faint); font-size: 12px; }
+        .cmd.active { background: var(--accent-soft); }
+        .cmd-empty { padding: 14px; color: var(--faint); font-size: 13px; }
 
-        .modal-close:hover {
-            background: #c82333;
-            transform: scale(1.1);
+        .help-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border);
         }
-
-        .shortcuts-section {
-            margin-bottom: 20px;
+        .help-head h2 { font-size: 15px; font-weight: 600; }
+        #helpBody {
+            overflow-y: auto;
+            padding: 8px 18px 18px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            column-gap: 28px;
         }
-
-        .shortcuts-section h3 {
-            color: #667eea;
-            font-size: 1.1em;
-            margin-bottom: 10px;
+        .help-group h3 {
+            margin: 14px 0 4px;
+            font-size: 11px;
             font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--faint);
         }
-
-        .shortcut-item {
+        .help-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 8px 0;
-            border-bottom: 1px solid #f0f0f0;
+            gap: 12px;
+            padding: 4px 0;
+            font-size: 13px;
+            border-bottom: 1px solid var(--border);
         }
+        .help-row:last-child { border-bottom: none; }
+        .help-row .keys { white-space: nowrap; }
+        .help-row .or { color: var(--faint); font-size: 11px; margin: 0 3px; }
 
-        .shortcut-item:last-child {
-            border-bottom: none;
-        }
-
-        .shortcut-keys {
+        #toast {
+            position: fixed;
+            left: 50%;
+            bottom: 46px;
+            z-index: 1100;
             display: flex;
-            gap: 5px;
+            align-items: center;
+            gap: 14px;
+            padding: 8px 10px 8px 14px;
+            border-radius: 8px;
+            background: var(--toast-bg);
+            color: var(--toast-fg);
+            font-size: 13px;
+            box-shadow: var(--shadow);
+            opacity: 0;
+            pointer-events: none;
+            transform: translate(-50%, 8px);
+            transition: opacity 0.15s ease, transform 0.15s ease;
+        }
+        #toast.visible { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+        #toast button {
+            padding: 3px 8px;
+            border: none;
+            border-radius: 5px;
+            background: rgba(127, 127, 127, 0.25);
+            color: inherit;
+            font-weight: 600;
+            font-size: 12.5px;
+            cursor: pointer;
         }
 
-        .shortcut-keys kbd {
-            background: #f8f9fa;
-            padding: 4px 8px;
-            border-radius: 4px;
-            border: 1px solid #ced4da;
-            font-family: monospace;
-            font-size: 0.9em;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        /* ---------- Timeline ---------- */
+        .timeline-container { position: relative; min-height: 200px; padding: 12px 10px; }
+        .timeline-header { display: flex; margin-bottom: 8px; font: 11px var(--mono); color: var(--faint); }
+        .timeline-scale { display: flex; flex: 1; border-bottom: 1px solid var(--border); padding-bottom: 5px; }
+        .timeline-scale-mark { flex: 1; text-align: center; border-left: 1px solid var(--border); }
+        .timeline-scale-mark:first-child { border-left: none; }
+        .timeline-lanes-container { position: relative; }
+        .timeline-lane { background: var(--hover); border-radius: 4px; opacity: 0.6; }
+        .timeline-grid-line { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--border); pointer-events: none; }
+        .timeline-bar {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            font-size: 12.5px;
+            font-weight: 500;
+            color: var(--text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            border-left-width: 3px;
+            cursor: pointer;
         }
+        .timeline-bar.leaf.new { background: var(--new-soft); border-color: var(--new); }
+        .timeline-bar.leaf.in-progress { background: var(--progress-soft); border-color: var(--progress); }
+        .timeline-bar.leaf.done { background: var(--done-soft); border-color: var(--done); color: var(--muted); }
+        .timeline-bar.parent { background: transparent; border-style: dashed; border-width: 1px; opacity: 0.85; }
+        .timeline-bar.parent.new { border-color: var(--new); }
+        .timeline-bar.parent.in-progress { border-color: var(--progress); }
+        .timeline-bar.parent.done { border-color: var(--done); }
+        .timeline-bar:hover { filter: brightness(0.97); }
+        .timeline-bar.selected { box-shadow: 0 0 0 2px var(--accent); z-index: 3 !important; }
+        .timeline-bar.highlight { box-shadow: 0 0 0 2px var(--match); }
+        .timeline-bar-label { color: var(--text); font-size: 12.5px !important; }
+        .timeline-bar-label.done { color: var(--muted); }
 
-        .shortcut-description {
-            color: #495057;
-            font-size: 0.95em;
-        }
+        .hidden { display: none !important; }
     </style>
 </head>
 <body>
-    <div id="container">
-        <div id="controls">
-            <h2>StepWise</h2>
+    <div id="app">
+        <aside id="sidebar">
+            <div class="brand">
+                <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="1" y="11" width="4" height="6" rx="1" fill="currentColor" opacity=".45"/><rect x="7" y="6" width="4" height="11" rx="1" fill="currentColor" opacity=".7"/><rect x="13" y="1" width="4" height="16" rx="1" fill="currentColor"/></svg>
+                StepWise
+            </div>
 
-            <div class="control-section">
-                <div class="section-title">Project</div>
-                <select id="projectSelect" onchange="switchProject(this.value)"></select>
-                <div style="display:flex; gap:4px; margin-top:4px;">
-                    <button onclick="createNewProject()" style="flex:1; padding:6px 4px; font-size:0.8em;">New</button>
-                    <button onclick="renameCurrentProject()" style="flex:1; padding:6px 4px; font-size:0.8em;">Rename</button>
-                    <button onclick="deleteCurrentProject()" style="flex:1; padding:6px 4px; font-size:0.8em;">Delete</button>
+            <div class="side-section">
+                <div class="side-title">Projects
+                    <button class="icon-btn" style="height:22px;min-width:22px" onclick="createNewProject()" title="New project">
+                        <svg width="12" height="12" viewBox="0 0 12 12"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                    </button>
+                </div>
+                <div id="projectList"></div>
+            </div>
+
+            <div class="side-section">
+                <div class="side-title">View <kbd>V</kbd></div>
+                <div class="segmented">
+                    <button id="hierarchyViewBtn" class="active" onclick="setViewMode('hierarchy')">Outline</button>
+                    <button id="timelineViewBtn" onclick="setViewMode('timeline')">Timeline</button>
                 </div>
             </div>
 
-            <div class="stats-container">
-                <div class="stat-item">
-                    <span class="stat-label">Total Nodes:</span>
-                    <span class="stat-value" id="totalNodes">0</span>
-                </div>
-                <div class="stat-item">
-                    <span class="stat-label">Completed:</span>
-                    <span class="stat-value" id="completedNodes">0</span>
-                </div>
-                <div class="stat-item">
-                    <span class="stat-label">Progress:</span>
-                    <span class="stat-value" id="overallProgress">0%</span>
-                </div>
+            <div class="side-section">
+                <div class="side-title">Snapshots</div>
+                <form class="snapshot-form" onsubmit="event.preventDefault(); saveSnapshot();">
+                    <input type="text" id="snapshotName" placeholder="Name this version…">
+                    <button class="btn" type="submit">Save</button>
+                </form>
+                <div id="snapshotList"></div>
             </div>
 
-            <div class="control-section">
-                <div class="section-title">View</div>
-                <div class="view-toggle">
-                    <button id="hierarchyViewBtn" class="active" onclick="setViewMode('hierarchy')">📋 Hierarchy</button>
-                    <button id="timelineViewBtn" onclick="setViewMode('timeline')">📊 Timeline</button>
+            <div class="side-section side-footer">
+                <button class="side-item" onclick="openPalette()">
+                    <svg width="14" height="14" viewBox="0 0 16 16"><path d="M5.5 2.5a3 3 0 1 0 0 6h5a3 3 0 1 0 0-6v11a3 3 0 1 0 0-6h-5a3 3 0 1 0 0 6z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+                    <span class="label">Command palette</span><span class="trail" data-keys="mod+k"></span>
+                </button>
+                <button class="side-item" onclick="exportToJson()">
+                    <svg width="14" height="14" viewBox="0 0 16 16"><path d="M8 2v8m0 0L5 7m3 3 3-3M3 12v1.5h10V12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span class="label">Export JSON</span>
+                </button>
+                <button class="side-item" onclick="document.getElementById('importFile').click()">
+                    <svg width="14" height="14" viewBox="0 0 16 16"><path d="M8 10V2m0 0L5 5m3-3 3 3M3 12v1.5h10V12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span class="label">Import JSON</span>
+                </button>
+                <button class="side-item" onclick="openHelpModal()">
+                    <svg width="14" height="14" viewBox="0 0 16 16"><rect x="1.5" y="4" width="13" height="8.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M4 7h1m2 0h2m2 0h1M5 9.5h6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+                    <span class="label">Keyboard shortcuts</span><span class="trail">?</span>
+                </button>
+                <input type="file" id="importFile" accept=".json" class="hidden" onchange="importFromJson()">
+            </div>
+        </aside>
+
+        <main id="main">
+            <header id="topbar">
+                <button class="icon-btn" onclick="toggleSidebar()" title="Toggle sidebar">
+                    <svg width="16" height="16" viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 2.5v11" stroke="currentColor" stroke-width="1.3"/></svg>
+                </button>
+                <input id="projectTitle" spellcheck="false" title="Rename project" size="12">
+                <div class="summary">
+                    <div class="progress"><span id="progressFill" style="width:0%"></span></div>
+                    <span id="progressText">0/0</span>
                 </div>
-            </div>
-
-            <div class="control-section">
-                <div class="section-title">Search</div>
-                <input type="text" id="searchBox" placeholder="Search nodes..." oninput="searchNodes()">
-            </div>
-
-            <div class="control-section">
-                <div class="section-title">Actions</div>
-                <div class="undo-redo-container">
-                    <button onclick="undo()" id="undoBtn" title="Undo (Ctrl+Z)">↶ Undo</button>
-                    <button onclick="redo()" id="redoBtn" title="Redo (Ctrl+Y)">↷ Redo</button>
-                </div>
-                <button onclick="addNode()">➕ Add Node</button>
-                <button onclick="renameNode()">✏️ Rename Node</button>
-                <button onclick="addDescription()">📝 Add Description</button>
-                <button onclick="removeNode()">🗑️ Remove Node</button>
-            </div>
-
-            <div class="control-section">
-                <div class="section-title">File Operations</div>
-                <button onclick="exportToJson()">💾 Export to JSON</button>
-                <label for="importFile" style="display: block;">
-                    <input type="file" id="importFile" accept=".json" onchange="importFromJson()">
+                <div class="spacer"></div>
+                <button class="icon-btn" id="undoBtn" onclick="undo()" title="Undo">
+                    <svg width="15" height="15" viewBox="0 0 16 16"><path d="M5.5 3 2.5 6l3 3M3 6h6.5a4 4 0 0 1 0 8H7" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <button class="icon-btn" id="redoBtn" onclick="redo()" title="Redo">
+                    <svg width="15" height="15" viewBox="0 0 16 16"><path d="M10.5 3l3 3-3 3M13 6H6.5a4 4 0 0 0 0 8H9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <label class="search">
+                    <svg width="14" height="14" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                    <input type="text" id="searchBox" placeholder="Search" spellcheck="false" autocomplete="off" oninput="searchNodes()">
+                    <kbd>/</kbd>
                 </label>
-            </div>
-
-            <div class="control-section">
-                <div class="section-title">Snapshots</div>
-                <div style="display:flex; gap:4px; align-items:center;">
-                    <input type="text" id="snapshotName" placeholder="Snapshot name..."
-                           style="flex:1; padding:4px 6px; font-size:12px; border:1px solid #ced4da; border-radius:4px; background:#fff; color:#212529;">
-                    <button onclick="saveSnapshot()" title="Save snapshot">💾 Save</button>
-                </div>
-                <div id="snapshotList" style="margin-top:6px; max-height:180px; overflow-y:auto;"></div>
-            </div>
-
-            <div class="control-section">
-                <button onclick="openHelpModal()">❓ Help & Shortcuts</button>
-            </div>
-        </div>
-        <div id="tasklist" tabindex="0"></div>
+            </header>
+            <div id="tasklist" tabindex="0"></div>
+            <footer id="statusbar">
+                <div id="statusHints"></div>
+                <div id="breadcrumb"></div>
+            </footer>
+        </main>
     </div>
 
-    <!-- Help Modal -->
-    <div id="helpModal" class="modal-overlay">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>⌨️ Keyboard Shortcuts</h2>
-                <button class="modal-close" onclick="closeHelpModal()">✕</button>
-            </div>
-
-            <div class="shortcuts-section">
-                <h3>Navigation</h3>
-                <div class="shortcut-item">
-                    <div class="shortcut-keys"><kbd>↑</kbd> <kbd>↓</kbd></div>
-                    <div class="shortcut-description">Navigate to previous/next sibling</div>
-                </div>
-                <div class="shortcut-item">
-                    <div class="shortcut-keys"><kbd>←</kbd></div>
-                    <div class="shortcut-description">Go to parent node</div>
-                </div>
-                <div class="shortcut-item">
-                    <div class="shortcut-keys"><kbd>→</kbd></div>
-                    <div class="shortcut-description">Go to first child node</div>
-                </div>
-                <div class="shortcut-item">
-                    <div class="shortcut-keys"><kbd>Space</kbd></div>
-                    <div class="shortcut-description">Expand/collapse node</div>
-                </div>
-            </div>
-
-            <div class="shortcuts-section">
-                <h3>Editing</h3>
-                <div class="shortcut-item">
-                    <div class="shortcut-keys"><kbd>Enter</kbd></div>
-                    <div class="shortcut-description">Add child node</div>
-                </div>
-                <div class="shortcut-item">
-                    <div class="shortcut-keys"><kbd>F2</kbd></div>
-                    <div class="shortcut-description">Rename selected node</div>
-                </div>
-                <div class="shortcut-item">
-                    <div class="shortcut-keys"><kbd>Del</kbd></div>
-                    <div class="shortcut-description">Remove selected node</div>
-                </div>
-                <div class="shortcut-item">
-                    <div class="shortcut-keys"><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></div>
-                    <div class="shortcut-description">Set status (new/in-progress/done)</div>
-                </div>
-            </div>
-
-            <div class="shortcuts-section">
-                <h3>Reordering</h3>
-                <div class="shortcut-item">
-                    <div class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>↑</kbd></div>
-                    <div class="shortcut-description">Move node up</div>
-                </div>
-                <div class="shortcut-item">
-                    <div class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>↓</kbd></div>
-                    <div class="shortcut-description">Move node down</div>
-                </div>
-                <div class="shortcut-item">
-                    <div class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Home</kbd></div>
-                    <div class="shortcut-description">Move node to first position</div>
-                </div>
-                <div class="shortcut-item">
-                    <div class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>End</kbd></div>
-                    <div class="shortcut-description">Move node to last position</div>
-                </div>
-            </div>
-
-            <div class="shortcuts-section">
-                <h3>General</h3>
-                <div class="shortcut-item">
-                    <div class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>Z</kbd></div>
-                    <div class="shortcut-description">Undo</div>
-                </div>
-                <div class="shortcut-item">
-                    <div class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>Y</kbd></div>
-                    <div class="shortcut-description">Redo</div>
-                </div>
-                <div class="shortcut-item">
-                    <div class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>F</kbd></div>
-                    <div class="shortcut-description">Focus search box</div>
-                </div>
-                <div class="shortcut-item">
-                    <div class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>H</kbd></div>
-                    <div class="shortcut-description">Show/hide this help</div>
-                </div>
-                <div class="shortcut-item">
-                    <div class="shortcut-keys"><kbd>ESC</kbd></div>
-                    <div class="shortcut-description">Close help modal</div>
-                </div>
-            </div>
-
-            <div class="shortcuts-section">
-                <h3>Mouse Actions</h3>
-                <div class="shortcut-item">
-                    <div class="shortcut-description" style="font-style: italic;">
-                        Double-click node name to edit inline
-                    </div>
-                </div>
-                <div class="shortcut-item">
-                    <div class="shortcut-description" style="font-style: italic;">
-                        Drag and drop nodes to reorganize hierarchy
-                    </div>
-                </div>
-            </div>
+    <div id="paletteOverlay" class="overlay">
+        <div class="dialog" role="dialog" aria-label="Command palette">
+            <input id="paletteInput" placeholder="Type a command…" spellcheck="false" autocomplete="off">
+            <div id="paletteList"></div>
         </div>
     </div>
+
+    <div id="helpModal" class="overlay">
+        <div class="dialog" role="dialog" aria-label="Keyboard shortcuts" style="width:min(720px, 94vw)">
+            <div class="help-head">
+                <h2>Keyboard shortcuts</h2>
+                <button class="icon-btn" onclick="closeHelpModal()" title="Close (Esc)">
+                    <svg width="12" height="12" viewBox="0 0 12 12"><path d="m2 2 8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </button>
+            </div>
+            <div id="helpBody"></div>
+        </div>
+    </div>
+
+    <div id="toast" role="status"></div>
 
     <script>
         class Node {
@@ -878,6 +830,9 @@
             }
         }
 
+        // ------------------------------------------------------------------
+        // State
+        // ------------------------------------------------------------------
         let taskList = new Node('Root', false);
         let selectedNode = null;
         let draggedNode = null;
@@ -888,12 +843,97 @@
         let viewMode = 'hierarchy'; // 'hierarchy' or 'timeline'
         let autoScrollInterval = null;
         let activeProjectId = null;
+        let editing = null;   // { node, field: 'name'|'desc', isNew, original, prev, selectAll }
+        let rendering = false;
+        // Remembers a task's own status from before it gained subtasks, so it
+        // can be restored if it becomes a leaf again (e.g. a discarded new subtask).
+        const leafStatusMemo = new WeakMap();
+
+        const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
 
         // Per-project storage key helpers
         function currentKey()   { return `stepwise_proj_${activeProjectId}_current`; }
         function snapshotsKey() { return `stepwise_proj_${activeProjectId}_snapshots`; }
 
-        // Undo/Redo functionality
+        function focusList() {
+            document.getElementById('tasklist').focus({ preventScroll: true });
+        }
+
+        // ------------------------------------------------------------------
+        // Keys: one place that knows how to display shortcuts
+        // ------------------------------------------------------------------
+        const KEY_LABELS = {
+            mod: isMac ? '⌘' : 'Ctrl', shift: isMac ? '⇧' : 'Shift', alt: isMac ? '⌥' : 'Alt',
+            enter: '↵', tab: '⇥', up: '↑', down: '↓', left: '←', right: '→',
+            del: isMac ? '⌫' : 'Del', esc: 'Esc', space: 'Space', home: 'Home', end: 'End'
+        };
+        // "mod+shift+z" -> <kbd>⌘</kbd><kbd>⇧</kbd><kbd>Z</kbd>
+        function kbd(combo) {
+            return combo.split('+').map(k => {
+                const label = KEY_LABELS[k] || (k.length === 1 ? k.toUpperCase() : k);
+                return `<kbd>${label}</kbd>`;
+            }).join('');
+        }
+        // "up|k" -> alternatives
+        function kbdAlt(spec) {
+            return spec.split('|').map(kbd).join('<span class="or">/</span>');
+        }
+
+        const SHORTCUTS = [
+            { group: 'Navigate', items: [
+                ['up|k', 'Previous task'],
+                ['down|j', 'Next task'],
+                ['left|h', 'Collapse, or go to parent'],
+                ['right|l', 'Expand, or go to first subtask'],
+                ['home|end', 'First / last task'],
+                ['space', 'Toggle collapse'],
+                ['/|mod+f', 'Search'],
+            ]},
+            { group: 'Edit', items: [
+                ['enter', 'New task below'],
+                ['shift+enter', 'New subtask'],
+                ['e|F2', 'Rename'],
+                ['d', 'Edit description'],
+                ['del|Delete', 'Delete (undoable)'],
+                ['tab', 'Indent'],
+                ['shift+tab', 'Outdent'],
+            ]},
+            { group: 'Status', items: [
+                ['1', 'New'],
+                ['2', 'In progress'],
+                ['3', 'Done'],
+                ['x', 'Toggle done'],
+            ]},
+            { group: 'Reorder', items: [
+                ['alt+up|mod+shift+up', 'Move up'],
+                ['alt+down|mod+shift+down', 'Move down'],
+                ['mod+shift+home', 'Move to top'],
+                ['mod+shift+end', 'Move to bottom'],
+            ]},
+            { group: 'While typing a task name', items: [
+                ['enter', 'Save and start the next task'],
+                ['tab|shift+tab', 'Indent / outdent'],
+                ['esc', 'Cancel'],
+            ]},
+            { group: 'General', items: [
+                ['mod+k', 'Command palette'],
+                ['mod+z', 'Undo'],
+                ['mod+shift+z|mod+y', 'Redo'],
+                ['v', 'Switch outline / timeline'],
+                ['mod+\\', 'Toggle sidebar'],
+                ['?', 'This help'],
+            ]},
+        ];
+
+        // ------------------------------------------------------------------
+        // History & persistence
+        // ------------------------------------------------------------------
+        function persist() {
+            if (activeProjectId !== null) {
+                localStorage.setItem(currentKey(), JSON.stringify(taskList));
+            }
+        }
+
         function saveState() {
             const state = JSON.stringify(taskList);
             if (historyIndex < history.length - 1) {
@@ -910,48 +950,85 @@
                 localStorage.setItem(currentKey(), state);
                 touchProjectModified();
             }
+            renderProjectSelect();
         }
 
         function undo() {
+            if (editing) return;
             if (historyIndex > 0) {
                 historyIndex--;
                 restoreState(history[historyIndex]);
-                // Refocus for keyboard navigation
-                setTimeout(() => document.getElementById('tasklist').focus(), 0);
+                focusList();
             }
         }
 
         function redo() {
+            if (editing) return;
             if (historyIndex < history.length - 1) {
                 historyIndex++;
                 restoreState(history[historyIndex]);
-                // Refocus for keyboard navigation
-                setTimeout(() => document.getElementById('tasklist').focus(), 0);
+                focusList();
             }
         }
 
+        function getPath(node) {
+            const path = [];
+            let current = node;
+            while (current && current !== taskList) {
+                const parent = findParent(taskList, current);
+                if (!parent) return [];
+                path.unshift(parent.children.indexOf(current));
+                current = parent;
+            }
+            return path;
+        }
+
+        function nodeAtPath(path) {
+            let node = taskList;
+            for (const i of path) {
+                if (!node.children.length) break;
+                node = node.children[Math.min(i, node.children.length - 1)];
+            }
+            return node;
+        }
+
         function restoreState(state) {
-            taskList = convertToNode(JSON.parse(state));
-            selectedNode = null;
-            updateParentStatuses(taskList);
+            const path = getPath(selectedNode);
+            taskList = loadTree(JSON.parse(state));
+            selectedNode = nodeAtPath(path);
+            persist();
             renderView();
+            renderProjectSelect();
             updateUndoRedoButtons();
         }
 
         function updateUndoRedoButtons() {
             const undoBtn = document.getElementById('undoBtn');
             const redoBtn = document.getElementById('redoBtn');
-            if (undoBtn) undoBtn.disabled = historyIndex <= 0;
-            if (redoBtn) redoBtn.disabled = historyIndex >= history.length - 1;
+            const m = KEY_LABELS.mod;
+            if (undoBtn) { undoBtn.disabled = historyIndex <= 0; undoBtn.title = `Undo (${m}Z)`; }
+            if (redoBtn) { redoBtn.disabled = historyIndex >= history.length - 1; redoBtn.title = `Redo (${m}${KEY_LABELS.shift}Z)`; }
         }
 
-        // Search functionality
+        // ------------------------------------------------------------------
+        // Search
+        // ------------------------------------------------------------------
         function searchNodes() {
             searchTerm = document.getElementById('searchBox').value.toLowerCase();
             if (searchTerm) {
                 expandAncestorsOfMatches(taskList);
+                const first = getVisibleNodes().find(matchesSearch);
+                if (first) selectedNode = first;
             }
             renderView();
+        }
+
+        function clearSearch() {
+            const box = document.getElementById('searchBox');
+            if (box.value || searchTerm) {
+                box.value = '';
+                searchTerm = '';
+            }
         }
 
         function expandAncestorsOfMatches(node) {
@@ -982,37 +1059,115 @@
             return false;
         }
 
-        // View mode toggle
+        // ------------------------------------------------------------------
+        // Tree helpers
+        // ------------------------------------------------------------------
+        function updateParentStatuses(node) {
+            // Post-order so nested parents are computed from fresh child statuses
+            if (node.isLeaf) return;
+            node.children.forEach(updateParentStatuses);
+            node.status = node.calculateStatus();
+        }
+
+        function findParent(root, target) {
+            if (root.children.includes(target)) return root;
+            for (let child of root.children) {
+                const parent = findParent(child, target);
+                if (parent) return parent;
+            }
+            return null;
+        }
+
+        function containsNode(root, target) {
+            return root === target || root.children.some(c => containsNode(c, target));
+        }
+
+        function countDescendants(node) {
+            return node.children.reduce((sum, c) => sum + 1 + countDescendants(c), 0);
+        }
+
+        function makeParent(node) {
+            if (node.isLeaf) {
+                leafStatusMemo.set(node, node.status);
+                node.isLeaf = false;
+            }
+        }
+
+        function makeLeafIfEmpty(node) {
+            if (node === taskList) return;
+            if (!node.isLeaf && node.children.length === 0) {
+                node.isLeaf = true;
+                node.status = leafStatusMemo.get(node) || 'new';
+            }
+        }
+
+        // Rows currently on screen, in order, with their depth.
+        function getVisibleRows() {
+            const rows = [];
+            (function walk(node, depth) {
+                for (const child of node.children) {
+                    if (searchTerm && !hasMatchingDescendant(child)) continue;
+                    rows.push({ node: child, depth });
+                    if (!child.isLeaf && (!child.collapsed || viewMode === 'timeline')) {
+                        walk(child, depth + 1);
+                    }
+                }
+            })(taskList, 0);
+            return rows;
+        }
+
+        function getVisibleNodes() {
+            return getVisibleRows().map(r => r.node);
+        }
+
+        function ensureSelection() {
+            if (editing) return;
+            const visible = getVisibleNodes();
+            if (!visible.length) { selectedNode = taskList; return; }
+            if (selectedNode && visible.includes(selectedNode)) return;
+            // Hidden under a collapsed ancestor? Select that ancestor instead.
+            if (selectedNode && selectedNode !== taskList && containsNode(taskList, selectedNode)) {
+                let p = selectedNode;
+                while (p && p !== taskList && !visible.includes(p)) p = findParent(taskList, p);
+                if (p && p !== taskList) { selectedNode = p; return; }
+            }
+            selectedNode = visible[0];
+        }
+
+        // ------------------------------------------------------------------
+        // Views
+        // ------------------------------------------------------------------
         function setViewMode(mode) {
             viewMode = mode;
+            localStorage.setItem('stepwise_view', mode);
             document.getElementById('hierarchyViewBtn').classList.toggle('active', mode === 'hierarchy');
             document.getElementById('timelineViewBtn').classList.toggle('active', mode === 'timeline');
             renderView();
+            focusList();
         }
 
         function renderView() {
-            if (viewMode === 'timeline') {
-                renderTimelineView();
-            } else {
-                renderTaskList();
+            ensureSelection();
+            rendering = true;
+            try {
+                if (viewMode === 'timeline') {
+                    renderTimelineView();
+                } else {
+                    renderTaskList();
+                }
+            } finally {
+                rendering = false;
             }
+            updateStats();
+            updateUndoRedoButtons();
+            updateStatusbar();
             scrollToSelectedNode();
+            focusEditor();
         }
 
         function scrollToSelectedNode() {
-            if (!selectedNode) return;
-
-            // Give the DOM time to update
-            setTimeout(() => {
-                const containers = document.querySelectorAll('.node-container.selected, .timeline-bar.selected');
-                if (containers.length > 0) {
-                    containers[0].scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'nearest',
-                        inline: 'nearest'
-                    });
-                }
-            }, 50);
+            const el = document.querySelector('.row.selected, .timeline-bar.selected');
+            if (el) el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
         }
 
         // Auto-scroll during drag operations
@@ -1040,27 +1195,20 @@
             const taskListElement = document.getElementById('tasklist');
             const rect = taskListElement.getBoundingClientRect();
             const mouseY = e.clientY;
-            const edgeThreshold = 50; // pixels from edge to trigger auto-scroll
-            const fastScrollThreshold = 20; // pixels from edge for faster scrolling
-
-            // Calculate distance from edges
+            const edgeThreshold = 50;
+            const fastScrollThreshold = 20;
             const distanceFromTop = mouseY - rect.top;
             const distanceFromBottom = rect.bottom - mouseY;
 
             if (distanceFromTop < edgeThreshold && distanceFromTop > 0) {
-                // Near top edge
-                const speed = distanceFromTop < fastScrollThreshold ? 20 : 10;
-                startAutoScroll('up', speed);
+                startAutoScroll('up', distanceFromTop < fastScrollThreshold ? 20 : 10);
             } else if (distanceFromBottom < edgeThreshold && distanceFromBottom > 0) {
-                // Near bottom edge
-                const speed = distanceFromBottom < fastScrollThreshold ? 20 : 10;
-                startAutoScroll('down', speed);
+                startAutoScroll('down', distanceFromBottom < fastScrollThreshold ? 20 : 10);
             } else {
                 stopAutoScroll();
             }
         }
 
-        // Timeline View
         function renderTimelineView() {
             const element = document.getElementById('tasklist');
             if (!element) return;
@@ -1291,352 +1439,511 @@
         function updateStats() {
             let total = 0;
             let completed = 0;
-
-            function countNodes(node) {
+            (function countNodes(node) {
                 if (node.isLeaf) {
+                    if (node === taskList) return;
                     total++;
                     if (node.status === 'done') completed++;
                 } else {
                     node.children.forEach(countNodes);
                 }
-            }
-
-            countNodes(taskList);
-
-            document.getElementById('totalNodes').textContent = total;
-            document.getElementById('completedNodes').textContent = completed;
-            document.getElementById('overallProgress').textContent =
-                total > 0 ? Math.round((completed / total) * 100) + '%' : '0%';
+            })(taskList);
+            const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+            document.getElementById('progressFill').style.width = pct + '%';
+            document.getElementById('progressText').textContent = total ? `${completed}/${total} done · ${pct}%` : 'No tasks';
         }
 
-        function renderTaskList(node = taskList, element = document.getElementById('tasklist'), depth = 0) {
-            if (!element) {
-                console.error('Task list element not found');
-                return;
+        const CHEVRON = '<svg width="12" height="12" viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+        function appendHighlighted(el, text) {
+            if (!searchTerm) { el.textContent = text; return; }
+            const lower = text.toLowerCase();
+            let i = 0;
+            while (i < text.length) {
+                const hit = lower.indexOf(searchTerm, i);
+                if (hit === -1) { el.appendChild(document.createTextNode(text.slice(i))); break; }
+                if (hit > i) el.appendChild(document.createTextNode(text.slice(i, hit)));
+                const mark = document.createElement('mark');
+                mark.textContent = text.slice(hit, hit + searchTerm.length);
+                el.appendChild(mark);
+                i = hit + searchTerm.length;
             }
+        }
+
+        function renderTaskList() {
+            const element = document.getElementById('tasklist');
             element.innerHTML = '';
 
-            function createNodeElement(currentNode, currentDepth) {
-                // Apply search filter
-                if (searchTerm && !hasMatchingDescendant(currentNode)) {
-                    return null;
-                }
-
-                const container = document.createElement('div');
-                container.className = 'node-container';
-                container.draggable = true;
-                container.dataset.nodeName = currentNode.name;
-                if (currentNode === selectedNode) container.classList.add('selected');
-                if (searchTerm && matchesSearch(currentNode)) container.classList.add('highlight');
-
-                container.ondragstart = (e) => {
-					e.stopPropagation();
-					if (draggedNode) return; // ignore this event
-                    draggedNode = currentNode;
-                    container.classList.add('dragging');
-                    e.dataTransfer.setData('text/plain', currentNode.name);
-                };
-
-                container.ondragend = () => {
-                    container.classList.remove('dragging');
-                    draggedNode = null;
-                    stopAutoScroll();
-                    updateParentStatuses(taskList);
-                    saveState();
-                    renderView();
-                };
-
-                container.ondragover = (e) => {
-                    e.preventDefault();
-                    handleDragAutoScroll(e);
-                };
-
-                container.ondragenter = (e) => {
-                    e.preventDefault();
-                    if (draggedNode && draggedNode !== currentNode) {
-                        container.classList.add('drag-over');
-                    }
-                };
-
-                container.ondragleave = () => {
-                    container.classList.remove('drag-over');
-                };
-
-                container.ondrop = (e) => {
-                    e.stopPropagation();
-					e.preventDefault();
-                    container.classList.remove('drag-over');
-                    stopAutoScroll();
-					console.log(draggedNode.name + " - " + currentNode.name);
-                    if (draggedNode && draggedNode !== currentNode && draggedNode !== taskList) {
-                        // Find and remove draggedNode from its original parent
-                        const originalParent = findParent(taskList, draggedNode);
-                        if (originalParent) {
-                            const index = originalParent.children.indexOf(draggedNode);
-                            if (index !== -1) {
-                                originalParent.children.splice(index, 1);
-                                if (originalParent.children.length === 0) {
-                                    originalParent.isLeaf = true;
-                                    originalParent.status = 'new';
-                                }
-                            }
-                        }
-
-                        // Attach draggedNode as a child of currentNode
-                        if (currentNode.isLeaf) {
-                            currentNode.isLeaf = false;
-                            currentNode.status = 'new';
-                        }
-                        currentNode.children.push(draggedNode);
-
-                        // Update statuses and re-render
-                        updateParentStatuses(taskList);
-                        renderView();
-                    }
-                };
-
-                const nodeDiv = document.createElement('div');
-                const completionPercentage = currentNode.calculateCompletionPercentage();
-                nodeDiv.className = `node ${currentNode.isLeaf ? 'leaf' : 'parent'} ${currentNode.status}`;
-                nodeDiv.style.marginLeft = `${currentDepth * 20}px`;
-
-                // Add expand/collapse button on the left
-                if (!currentNode.isLeaf && currentNode.children.length) {
-                    const collapseBtn = document.createElement('button');
-                    collapseBtn.className = 'expand-collapse-btn';
-                    collapseBtn.textContent = currentNode.collapsed ? '➕' : '➖';
-                    collapseBtn.onclick = (e) => {
-                        e.stopPropagation();
-                        currentNode.collapsed = !currentNode.collapsed;
-                        renderView();
-                        // Refocus for keyboard navigation
-                        setTimeout(() => document.getElementById('tasklist').focus(), 0);
-                    };
-                    nodeDiv.appendChild(collapseBtn);
-                }
-
-                // Add node text in the middle
-                const nameSpan = document.createElement('span');
-                nameSpan.className = 'node-text';
-
-                // For non-leaf nodes, show task counts
-                if (!currentNode.isLeaf) {
-                    const taskCounts = currentNode.countTasksByStatus();
-                    nameSpan.textContent = `${currentNode.name} (${completionPercentage}%, ${taskCounts.new} new, ${taskCounts.inProgress} in-progress, ${taskCounts.done} done)`;
-                } else {
-                    nameSpan.textContent = `${currentNode.name} (${completionPercentage}%)`;
-                }
-
-                nameSpan.style.cursor = 'pointer';
-                nodeDiv.appendChild(nameSpan);
-
-                let clickTimeout = null;
-                nodeDiv.onclick = (e) => {
-                    e.stopPropagation();
-
-                    // Clear any pending click timeout to prevent focus conflict with double-click
-                    if (clickTimeout) {
-                        clearTimeout(clickTimeout);
-                    }
-
-                    // Delay the focus to allow double-click to cancel it
-                    clickTimeout = setTimeout(() => {
-                        if (selectedNode !== currentNode) {
-                            selectedNode = currentNode;
-                            renderView();
-                        }
-                        // Refocus the task list div for keyboard navigation
-                        document.getElementById('tasklist').focus();
-                        clickTimeout = null;
-                    }, 200);
-                };
-
-                // Double-click to edit inline
-                nameSpan.ondblclick = (e) => {
-                    e.stopPropagation();
-                    e.preventDefault();
-
-                    // Cancel the pending click timeout
-                    if (clickTimeout) {
-                        clearTimeout(clickTimeout);
-                        clickTimeout = null;
-                    }
-
-                    const input = document.createElement('input');
-                    input.type = 'text';
-                    input.value = currentNode.name;
-                    input.style.flex = '1';
-                    input.style.fontSize = '0.95em';
-                    input.style.padding = '4px';
-
-                    const saveEdit = () => {
-                        if (input.value.trim()) {
-                            currentNode.name = input.value.trim();
-                            saveState();
-                            renderView();
-                        } else {
-                            renderView();
-                        }
-                    };
-
-                    input.onblur = saveEdit;
-                    input.onkeydown = (e) => {
-                        if (e.key === 'Enter') {
-                            e.preventDefault();
-                            saveEdit();
-                        } else if (e.key === 'Escape') {
-                            e.preventDefault();
-                            renderView();
-                        }
-                    };
-
-                    nameSpan.replaceWith(input);
-                    // Use setTimeout to ensure focus happens after the click event completes
-                    setTimeout(() => {
-                        input.focus();
-                        input.select();
-                    }, 0);
-                };
-
-                // Add actions container on the right
-                const actionsDiv = document.createElement('div');
-                actionsDiv.className = 'node-actions';
-
-                // Add status dropdown for leaf nodes
-                if (currentNode.isLeaf) {
-                    const statusSelect = document.createElement('select');
-                    ['new', 'in-progress', 'done'].forEach(status => {
-                        const option = document.createElement('option');
-                        option.value = status;
-                        option.text = status;
-                        if (status === currentNode.status) option.selected = true;
-                        statusSelect.appendChild(option);
-                    });
-                    statusSelect.onclick = (e) => {
-                        e.stopPropagation();
-                    };
-                    statusSelect.onchange = (e) => {
-                        e.stopPropagation();
-                        currentNode.status = e.target.value;
-                        updateParentStatuses(taskList);
-                        saveState();
-                        renderView();
-                        // Refocus for keyboard navigation
-                        setTimeout(() => document.getElementById('tasklist').focus(), 0);
-                    };
-                    actionsDiv.appendChild(statusSelect);
-                }
-
-                // Add remove button
-                const removeBtn = document.createElement('button');
-                removeBtn.textContent = 'Remove';
-                removeBtn.onclick = (e) => {
-                    e.stopPropagation();
-                    removeChild(currentNode);
-                    renderView();
-                    // Refocus for keyboard navigation
-                    setTimeout(() => document.getElementById('tasklist').focus(), 0);
-                };
-                actionsDiv.appendChild(removeBtn);
-
-                nodeDiv.appendChild(actionsDiv);
-                container.appendChild(nodeDiv);
-
-                // Add description if it exists
-                if (currentNode.description) {
-                    const descDiv = document.createElement('div');
-                    descDiv.className = 'node-description visible';
-                    descDiv.style.marginLeft = `${currentDepth * 20 + 5}px`;
-                    descDiv.textContent = currentNode.description;
-                    container.appendChild(descDiv);
-                }
-
-                if (!currentNode.isLeaf && !currentNode.collapsed) {
-                    currentNode.children.forEach(child => {
-                        const childElement = createNodeElement(child, currentDepth + 1);
-                        if (childElement) {
-                            container.appendChild(childElement);
-                        }
-                    });
-                }
-
-                return container;
+            const rows = getVisibleRows();
+            if (!rows.length) {
+                const empty = document.createElement('div');
+                empty.className = 'empty';
+                empty.innerHTML = searchTerm
+                    ? `<h3>No matches</h3><p>Nothing matches “${escapeHtml(searchTerm)}”. Press ${kbd('esc')} in the search box to clear it.</p>`
+                    : `<h3>No tasks yet</h3><p>Press ${kbd('enter')} to add your first task.<br>${kbd('tab')} indents, ${kbd('mod+k')} opens all commands.</p>`;
+                element.appendChild(empty);
+                return;
             }
 
-            const rootElement = createNodeElement(node, depth);
-            if (rootElement) {
-                element.appendChild(rootElement);
-            }
-            updateStats();
-            updateUndoRedoButtons();
+            const outline = document.createElement('div');
+            outline.className = 'outline';
+            rows.forEach(({ node, depth }) => outline.appendChild(createRow(node, depth)));
+            element.appendChild(outline);
         }
 
-        function updateParentStatuses(node) {
+        function createRow(node, depth) {
+            const row = document.createElement('div');
+            row.className = `row ${node.isLeaf ? 'leaf' : 'parent'} ${node.status}`;
+            if (node === selectedNode) row.classList.add('selected');
+            const isEditing = editing && editing.node === node;
+            if (isEditing) row.classList.add('editing');
+            if (searchTerm) row.classList.add(matchesSearch(node) ? 'match' : 'context');
+
+            for (let i = 0; i < depth; i++) {
+                const guide = document.createElement('span');
+                guide.className = 'guide';
+                row.appendChild(guide);
+            }
+
+            // Expand / collapse
+            const chev = document.createElement('span');
+            chev.className = 'chev';
+            if (!node.isLeaf && node.children.length) {
+                chev.classList.add('has');
+                if (!node.collapsed) chev.classList.add('open');
+                chev.innerHTML = CHEVRON;
+                chev.onclick = (e) => {
+                    e.stopPropagation();
+                    node.collapsed = !node.collapsed;
+                    selectedNode = node;
+                    persist();
+                    renderView();
+                    focusList();
+                };
+            }
+            row.appendChild(chev);
+
+            // Status indicator (click cycles status on leaves)
+            const status = document.createElement('span');
+            status.className = 'status';
+            const dot = document.createElement('i');
+            dot.className = 'dot';
+            const pct = node.calculateCompletionPercentage();
             if (!node.isLeaf) {
-                node.status = node.calculateStatus();
-                node.children.forEach(child => updateParentStatuses(child));
+                dot.style.setProperty('--p', pct);
+                status.title = `${pct}% complete`;
+            } else {
+                status.title = `${STATUS_LABEL[node.status]} — click to change`;
+                status.onclick = (e) => {
+                    e.stopPropagation();
+                    const order = ['new', 'in-progress', 'done'];
+                    selectedNode = node;
+                    setStatus(node, order[(order.indexOf(node.status) + 1) % 3]);
+                    focusList();
+                };
             }
-        }
+            status.appendChild(dot);
+            row.appendChild(status);
 
-        function findParent(root, target) {
-            if (root.children.includes(target)) return root;
-            for (let child of root.children) {
-                const parent = findParent(child, target);
-                if (parent) return parent;
+            // Name + description
+            const body = document.createElement('div');
+            body.className = 'body';
+            if (isEditing && editing.field === 'name') {
+                body.appendChild(buildNameEditor(node));
+            } else {
+                const name = document.createElement('div');
+                name.className = 'name';
+                appendHighlighted(name, node.name);
+                name.ondblclick = (e) => { e.stopPropagation(); startEdit(node, 'name'); };
+                body.appendChild(name);
             }
-            return null;
+            if (isEditing && editing.field === 'desc') {
+                body.appendChild(buildDescEditor(node));
+            } else if (node.description) {
+                const desc = document.createElement('div');
+                desc.className = 'desc';
+                appendHighlighted(desc, node.description);
+                desc.ondblclick = (e) => { e.stopPropagation(); startEdit(node, 'desc'); };
+                body.appendChild(desc);
+            }
+            row.appendChild(body);
+
+            // Progress for parents
+            if (!node.isLeaf && node.children.length) {
+                const counts = node.countTasksByStatus();
+                const total = counts.new + counts.inProgress + counts.done;
+                const meta = document.createElement('div');
+                meta.className = 'meta';
+                meta.title = `${counts.done} done · ${counts.inProgress} in progress · ${counts.new} new`;
+                meta.innerHTML = `<div class="progress"><span style="width:${pct}%"></span></div><span class="count">${counts.done}/${total}</span>`;
+                row.appendChild(meta);
+            }
+
+            // Selection without re-rendering (keeps double-click working)
+            row.onclick = (e) => {
+                if (editing && editing.node === node) return;
+                if (selectedNode !== node) {
+                    selectedNode = node;
+                    document.querySelectorAll('.row.selected').forEach(r => r.classList.remove('selected'));
+                    row.classList.add('selected');
+                    updateStatusbar();
+                }
+                focusList();
+            };
+
+            // Drag and drop: drop onto a task to make it a subtask
+            row.draggable = !editing;
+            row.ondragstart = (e) => {
+                draggedNode = node;
+                row.classList.add('dragging');
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', node.name);
+            };
+            row.ondragend = () => {
+                row.classList.remove('dragging');
+                draggedNode = null;
+                stopAutoScroll();
+                document.querySelectorAll('.drop-target').forEach(r => r.classList.remove('drop-target'));
+            };
+            row.ondragover = (e) => {
+                handleDragAutoScroll(e);
+                if (draggedNode && !containsNode(draggedNode, node)) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    row.classList.add('drop-target');
+                }
+            };
+            row.ondragleave = () => row.classList.remove('drop-target');
+            row.ondrop = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                row.classList.remove('drop-target');
+                stopAutoScroll();
+                if (draggedNode && !containsNode(draggedNode, node)) {
+                    moveInto(draggedNode, node);
+                }
+            };
+
+            return row;
         }
 
-        function areSiblings(node1, node2) {
-            const parent1 = findParent(taskList, node1);
-            const parent2 = findParent(taskList, node2);
-            return parent1 === parent2 && parent1 !== null;
+        function moveInto(node, newParent) {
+            const oldParent = findParent(taskList, node);
+            if (!oldParent) return;
+            oldParent.children.splice(oldParent.children.indexOf(node), 1);
+            makeLeafIfEmpty(oldParent);
+            makeParent(newParent);
+            newParent.collapsed = false;
+            newParent.children.push(node);
+            updateParentStatuses(taskList);
+            selectedNode = node;
+            saveState();
+            renderView();
         }
 
-        // Arrow navigation helpers
-        function getSiblings(node) {
-            if (node === taskList) return [taskList];
+        const STATUS_LABEL = { 'new': 'New', 'in-progress': 'In progress', 'done': 'Done' };
+
+        // ------------------------------------------------------------------
+        // Inline editing
+        // ------------------------------------------------------------------
+        function buildNameEditor(node) {
+            const input = document.createElement('input');
+            input.className = 'edit';
+            input.value = node.name;
+            input.placeholder = editing.isNew ? 'New task' : 'Task name';
+            input.spellcheck = false;
+            input.oninput = () => { node.name = input.value; };
+            input.onkeydown = (e) => {
+                e.stopPropagation();
+                if (e.key === 'Enter' && !e.isComposing) {
+                    e.preventDefault();
+                    const wasNew = editing.isNew;
+                    const kept = commitEdit();
+                    if (kept && wasNew) {
+                        insertNew('sibling');
+                    } else {
+                        renderView();
+                        focusList();
+                    }
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    cancelEdit();
+                } else if (e.key === 'Tab') {
+                    e.preventDefault();
+                    editIndent(e.shiftKey ? -1 : 1);
+                }
+            };
+            input.onblur = () => {
+                if (rendering || !editing || editing.node !== node) return;
+                commitEdit();
+                renderView();
+            };
+            return input;
+        }
+
+        function buildDescEditor(node) {
+            const ta = document.createElement('textarea');
+            ta.className = 'edit-desc';
+            ta.rows = 1;
+            ta.value = node.description || '';
+            ta.placeholder = 'Add a description…  (Shift+Enter for a new line)';
+            const fit = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
+            ta.oninput = () => { node.description = ta.value; fit(); };
+            requestAnimationFrame(fit);
+            ta.onkeydown = (e) => {
+                e.stopPropagation();
+                if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+                    e.preventDefault();
+                    commitEdit();
+                    renderView();
+                    focusList();
+                } else if (e.key === 'Escape') {
+                    e.preventDefault();
+                    cancelEdit();
+                }
+            };
+            ta.onblur = () => {
+                if (rendering || !editing || editing.node !== node) return;
+                commitEdit();
+                renderView();
+            };
+            return ta;
+        }
+
+        function focusEditor() {
+            if (!editing || viewMode !== 'hierarchy') return;
+            const el = document.querySelector('.row.editing .edit, .row.editing .edit-desc');
+            if (!el) return;
+            el.focus({ preventScroll: true });
+            if (editing.selectAll) {
+                el.select();
+                editing.selectAll = false;
+            } else {
+                const end = el.value.length;
+                el.setSelectionRange(end, end);
+            }
+            el.closest('.row').scrollIntoView({ block: 'nearest' });
+        }
+
+        function startEdit(node, field = 'name') {
+            if (!node || node === taskList) return;
+            if (editing) commitEdit();
+            if (viewMode !== 'hierarchy') setViewMode('hierarchy');
+            selectedNode = node;
+            editing = {
+                node, field, isNew: false,
+                original: field === 'name' ? node.name : (node.description || ''),
+                selectAll: field === 'name'
+            };
+            renderView();
+        }
+
+        function insertNew(mode) {
+            if (editing) return;
+            clearSearch();
+            if (viewMode !== 'hierarchy') setViewMode('hierarchy');
+            const ref = selectedNode && containsNode(taskList, selectedNode) ? selectedNode : taskList;
+            const node = new Node('');
+            if (mode === 'child' || ref === taskList) {
+                makeParent(ref);
+                ref.collapsed = false;
+                ref.children.push(node);
+            } else {
+                const parent = findParent(taskList, ref);
+                parent.children.splice(parent.children.indexOf(ref) + 1, 0, node);
+            }
+            updateParentStatuses(taskList);
+            editing = { node, field: 'name', isNew: true, original: '', prev: ref === taskList ? null : ref };
+            selectedNode = node;
+            renderView();
+        }
+
+        function removeSilently(node) {
             const parent = findParent(taskList, node);
-            return parent ? parent.children : [taskList];
+            if (!parent) return;
+            parent.children.splice(parent.children.indexOf(node), 1);
+            makeLeafIfEmpty(parent);
+            updateParentStatuses(taskList);
         }
 
-        function navigateToNextSibling() {
-            if (!selectedNode) return;
-            const siblings = getSiblings(selectedNode);
-            const currentIndex = siblings.indexOf(selectedNode);
-            if (currentIndex < siblings.length - 1) {
-                selectedNode = siblings[currentIndex + 1];
-                renderView();
+        // Returns true if the edited task still exists afterwards.
+        function commitEdit() {
+            const ed = editing;
+            if (!ed) return false;
+            editing = null;
+            const node = ed.node;
+            if (ed.field === 'name') {
+                const value = node.name.trim();
+                if (!value) {
+                    if (ed.isNew) {
+                        removeSilently(node);
+                        selectedNode = ed.prev && containsNode(taskList, ed.prev) ? ed.prev : null;
+                    } else {
+                        node.name = ed.original;
+                    }
+                    return false;
+                }
+                node.name = value;
+                if (ed.isNew || value !== ed.original) saveState();
+                return true;
             }
+            node.description = (node.description || '').trim();
+            if (node.description !== ed.original) saveState();
+            return true;
         }
 
-        function navigateToPreviousSibling() {
-            if (!selectedNode) return;
-            const siblings = getSiblings(selectedNode);
-            const currentIndex = siblings.indexOf(selectedNode);
-            if (currentIndex > 0) {
-                selectedNode = siblings[currentIndex - 1];
-                renderView();
+        function cancelEdit() {
+            const ed = editing;
+            if (!ed) return;
+            editing = null;
+            if (ed.field === 'name') {
+                if (ed.isNew) {
+                    removeSilently(ed.node);
+                    selectedNode = ed.prev && containsNode(taskList, ed.prev) ? ed.prev : null;
+                } else {
+                    ed.node.name = ed.original;
+                }
+            } else {
+                ed.node.description = ed.original;
             }
+            renderView();
+            focusList();
         }
 
-        function navigateToParent() {
+        function editIndent(dir) {
+            const ed = editing;
+            if (!ed || ed.field !== 'name') return;
+            const node = ed.node;
+            if (ed.isNew) {
+                // Not yet in history: restructure freely, it is saved on commit
+                if (dir > 0 ? indentNode(node) : outdentNode(node)) renderView();
+                return;
+            }
+            const value = node.name.trim();
+            if (!value) return;
+            node.name = value;
+            const moved = dir > 0 ? indentNode(node) : outdentNode(node);
+            if (moved || value !== ed.original) saveState();
+            ed.original = value;
+            renderView();
+        }
+
+        // ------------------------------------------------------------------
+        // Structure
+        // ------------------------------------------------------------------
+        function indentNode(node) {
+            const parent = findParent(taskList, node);
+            if (!parent) return false;
+            const i = parent.children.indexOf(node);
+            if (i <= 0) return false;
+            const prev = parent.children[i - 1];
+            parent.children.splice(i, 1);
+            makeParent(prev);
+            prev.collapsed = false;
+            prev.children.push(node);
+            updateParentStatuses(taskList);
+            return true;
+        }
+
+        function outdentNode(node) {
+            const parent = findParent(taskList, node);
+            if (!parent || parent === taskList) return false;
+            const grandparent = findParent(taskList, parent);
+            parent.children.splice(parent.children.indexOf(node), 1);
+            grandparent.children.splice(grandparent.children.indexOf(parent) + 1, 0, node);
+            makeLeafIfEmpty(parent);
+            updateParentStatuses(taskList);
+            return true;
+        }
+
+        function indentSelected() {
             if (!selectedNode || selectedNode === taskList) return;
-            const parent = findParent(taskList, selectedNode);
-            if (parent) {
+            if (indentNode(selectedNode)) { saveState(); renderView(); }
+        }
+
+        function outdentSelected() {
+            if (!selectedNode || selectedNode === taskList) return;
+            if (outdentNode(selectedNode)) { saveState(); renderView(); }
+        }
+
+        function setStatus(node, status) {
+            if (!node || node === taskList) return;
+            if (!node.isLeaf) {
+                toast('A parent’s status comes from its subtasks');
+                return;
+            }
+            if (node.status === status) { renderView(); return; }
+            node.status = status;
+            updateParentStatuses(taskList);
+            saveState();
+            renderView();
+        }
+
+        function setAllCollapsed(collapsed) {
+            (function walk(n) {
+                if (!n.isLeaf && n !== taskList) n.collapsed = collapsed;
+                n.children.forEach(walk);
+            })(taskList);
+            persist();
+            renderView();
+        }
+
+        // ------------------------------------------------------------------
+        // Navigation
+        // ------------------------------------------------------------------
+        function moveSelection(delta) {
+            const visible = getVisibleNodes();
+            if (!visible.length) return;
+            let i = visible.indexOf(selectedNode);
+            i = i < 0 ? 0 : Math.max(0, Math.min(visible.length - 1, i + delta));
+            selectedNode = visible[i];
+            renderView();
+        }
+
+        function selectEdge(last) {
+            const visible = getVisibleNodes();
+            if (!visible.length) return;
+            selectedNode = visible[last ? visible.length - 1 : 0];
+            renderView();
+        }
+
+        function navigateLeft() {
+            const node = selectedNode;
+            if (!node || node === taskList) return;
+            if (viewMode === 'hierarchy' && !node.isLeaf && node.children.length && !node.collapsed) {
+                node.collapsed = true;
+                persist();
+                renderView();
+                return;
+            }
+            const parent = findParent(taskList, node);
+            if (parent && parent !== taskList) {
                 selectedNode = parent;
                 renderView();
             }
         }
 
-        function navigateToFirstChild() {
-            if (!selectedNode) return;
-            if (!selectedNode.isLeaf && selectedNode.children.length > 0) {
-                // Expand the node if it's collapsed
-                if (selectedNode.collapsed) {
-                    selectedNode.collapsed = false;
-                }
-                selectedNode = selectedNode.children[0];
+        function navigateRight() {
+            const node = selectedNode;
+            if (!node || node.isLeaf || !node.children.length) return;
+            if (node.collapsed) {
+                node.collapsed = false;
+                persist();
+                renderView();
+                return;
+            }
+            const firstVisible = node.children.find(c => !searchTerm || hasMatchingDescendant(c));
+            if (firstVisible) {
+                selectedNode = firstVisible;
+                renderView();
+            }
+        }
+
+        function toggleCollapse() {
+            const node = selectedNode;
+            if (node && !node.isLeaf && node.children.length > 0) {
+                node.collapsed = !node.collapsed;
+                persist();
                 renderView();
             }
         }
@@ -1646,16 +1953,11 @@
             if (!selectedNode || selectedNode === taskList) return;
             const parent = findParent(taskList, selectedNode);
             if (!parent) return;
-
             const siblings = parent.children;
             const currentIndex = siblings.indexOf(selectedNode);
-
             if (currentIndex > 0) {
-                // Swap with previous sibling
                 [siblings[currentIndex - 1], siblings[currentIndex]] =
                 [siblings[currentIndex], siblings[currentIndex - 1]];
-
-                updateParentStatuses(taskList);
                 saveState();
                 renderView();
             }
@@ -1665,16 +1967,11 @@
             if (!selectedNode || selectedNode === taskList) return;
             const parent = findParent(taskList, selectedNode);
             if (!parent) return;
-
             const siblings = parent.children;
             const currentIndex = siblings.indexOf(selectedNode);
-
             if (currentIndex < siblings.length - 1) {
-                // Swap with next sibling
                 [siblings[currentIndex], siblings[currentIndex + 1]] =
                 [siblings[currentIndex + 1], siblings[currentIndex]];
-
-                updateParentStatuses(taskList);
                 saveState();
                 renderView();
             }
@@ -1684,16 +1981,10 @@
             if (!selectedNode || selectedNode === taskList) return;
             const parent = findParent(taskList, selectedNode);
             if (!parent) return;
-
             const siblings = parent.children;
             const currentIndex = siblings.indexOf(selectedNode);
-
             if (currentIndex > 0) {
-                // Remove from current position and insert at beginning
-                const node = siblings.splice(currentIndex, 1)[0];
-                siblings.unshift(node);
-
-                updateParentStatuses(taskList);
+                siblings.unshift(siblings.splice(currentIndex, 1)[0]);
                 saveState();
                 renderView();
             }
@@ -1703,113 +1994,46 @@
             if (!selectedNode || selectedNode === taskList) return;
             const parent = findParent(taskList, selectedNode);
             if (!parent) return;
-
             const siblings = parent.children;
             const currentIndex = siblings.indexOf(selectedNode);
-
             if (currentIndex < siblings.length - 1) {
-                // Remove from current position and insert at end
-                const node = siblings.splice(currentIndex, 1)[0];
-                siblings.push(node);
-
-                updateParentStatuses(taskList);
+                siblings.push(siblings.splice(currentIndex, 1)[0]);
                 saveState();
                 renderView();
             }
         }
 
-        function addNode() {
-            if (!selectedNode) {
-                alert('Please select a parent node first');
-                return;
-            }
-            addChild(selectedNode);
-        }
-
-        function addChild(node) {
-            const name = prompt('Enter node name:');
-            if (name) {
-                const newNode = new Node(name);
-                if (node.isLeaf) {
-                    node.isLeaf = false;
-                    node.status = 'new';
-                }
-                node.children.push(newNode);
-                updateParentStatuses(taskList);
-                saveState();
-                renderView();
-            }
-            // Refocus for keyboard navigation
-            setTimeout(() => document.getElementById('tasklist').focus(), 0);
-        }
-
-        function renameNode() {
-            if (!selectedNode) {
-                alert('Please select a node to rename');
-                return;
-            }
-            const newName = prompt('Enter new node name:', selectedNode.name);
-            if (newName && newName.trim()) {
-                selectedNode.name = newName.trim();
-                saveState();
-                renderView();
-            } else if (newName !== null) {
-                alert('Node name cannot be empty');
-            }
-            // Refocus for keyboard navigation
-            setTimeout(() => document.getElementById('tasklist').focus(), 0);
-        }
-
-        function addDescription() {
-            if (!selectedNode) {
-                alert('Please select a node first');
-                return;
-            }
-            const description = prompt('Enter node description:', selectedNode.description || '');
-            if (description !== null) {
-                selectedNode.description = description;
-                saveState();
-                renderView();
-            }
-            // Refocus for keyboard navigation
-            setTimeout(() => document.getElementById('tasklist').focus(), 0);
-        }
-
-        function removeNode() {
-            if (!selectedNode) {
-                alert('Please select a node to remove');
-                return;
-            }
-            if (selectedNode === taskList) {
-                alert('Cannot remove the root node');
-                return;
-            }
-            removeChild(selectedNode);
-        }
+        // ------------------------------------------------------------------
+        // Commands used by buttons / palette
+        // ------------------------------------------------------------------
+        function addNode() { insertNew('child'); }
+        function renameNode() { startEdit(selectedNode, 'name'); }
+        function addDescription() { startEdit(selectedNode, 'desc'); }
+        function removeNode() { removeChild(selectedNode); }
 
         function removeChild(node) {
-            if (!confirm(`Are you sure you want to remove "${node.name}" and all its children?`)) {
-                return;
-            }
+            if (!node || node === taskList) return;
+            const visible = getVisibleNodes();
+            const idx = visible.indexOf(node);
+            const descendants = countDescendants(node);
 
-            function removeFromParent(parent) {
-                const index = parent.children.indexOf(node);
-                if (index !== -1) {
-                    parent.children.splice(index, 1);
-                    if (parent.children.length === 0) {
-                        parent.isLeaf = true;
-                        parent.status = 'new';
-                    }
-                    updateParentStatuses(taskList);
-                    saveState();
-                    node = null;
-                    renderView();
-                } else {
-                    parent.children.forEach(child => removeFromParent(child));
-                }
+            // Next selection: the next row outside this subtree, else the previous row, else the parent
+            let next = null;
+            for (let i = idx + 1; i < visible.length; i++) {
+                if (!containsNode(node, visible[i])) { next = visible[i]; break; }
             }
+            if (!next && idx > 0) next = visible[idx - 1];
+            const parent = findParent(taskList, node);
 
-            removeFromParent(taskList);
+            removeSilently(node);
+            selectedNode = next || (parent !== taskList ? parent : taskList);
+            saveState();
+            renderView();
+            focusList();
+
+            const label = node.name.length > 40 ? node.name.slice(0, 40) + '…' : node.name;
+            toast(`Deleted “${label}”` + (descendants ? ` and ${descendants} subtask${descendants === 1 ? '' : 's'}` : ''),
+                  { label: 'Undo', fn: undo });
         }
 
         function exportToJson() {
@@ -1835,63 +2059,275 @@
             return node;
         }
 
+        // Root is always a container, even when empty
+        function loadTree(obj) {
+            const root = convertToNode(obj);
+            root.isLeaf = false;
+            updateParentStatuses(root);
+            return root;
+        }
+
         function importFromJson() {
-            const file = document.getElementById('importFile').files[0];
+            const fileInput = document.getElementById('importFile');
+            const file = fileInput.files[0];
             if (file) {
                 const reader = new FileReader();
                 reader.onload = (e) => {
                     try {
                         const jsonData = JSON.parse(e.target.result);
-                        taskList = convertToNode(jsonData);
-                        updateParentStatuses(taskList);
+                        taskList = loadTree(jsonData);
                         selectedNode = null;
                         saveState();
                         renderView();
                         renderProjectSelect();
+                        toast(`Imported ${file.name}`, { label: 'Undo', fn: undo });
                     } catch (error) {
-                        alert('Error importing JSON: ' + error.message);
+                        toast('Could not import: ' + error.message);
                     }
+                    fileInput.value = '';
+                    focusList();
                 };
                 reader.readAsText(file);
             }
         }
 
-        // Help Modal functions
-        function openHelpModal() {
-            const modal = document.getElementById('helpModal');
-            if (modal) {
-                modal.classList.add('visible');
+        // ------------------------------------------------------------------
+        // Toast
+        // ------------------------------------------------------------------
+        let toastTimer = null;
+        function toast(message, action) {
+            const el = document.getElementById('toast');
+            el.innerHTML = '';
+            const text = document.createElement('span');
+            text.textContent = message;
+            el.appendChild(text);
+            if (action) {
+                const btn = document.createElement('button');
+                btn.textContent = action.label;
+                btn.onclick = () => { hideToast(); action.fn(); };
+                el.appendChild(btn);
+            }
+            el.classList.add('visible');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(hideToast, action ? 6000 : 3000);
+        }
+        function hideToast() {
+            document.getElementById('toast').classList.remove('visible');
+        }
+
+        // ------------------------------------------------------------------
+        // Status bar
+        // ------------------------------------------------------------------
+        function hint(keys, label) {
+            return `<span class="hint">${kbdAlt(keys)} ${label}</span>`;
+        }
+
+        function updateStatusbar() {
+            const hints = document.getElementById('statusHints');
+            const crumb = document.getElementById('breadcrumb');
+            let html;
+            if (editing && editing.field === 'name') {
+                html = hint('enter', editing.isNew ? 'save & next' : 'save') + hint('tab', 'indent') +
+                       hint('shift+tab', 'outdent') + hint('esc', 'cancel');
+            } else if (editing) {
+                html = hint('enter', 'save') + hint('shift+enter', 'new line') + hint('esc', 'cancel');
+            } else if (!selectedNode || selectedNode === taskList) {
+                html = hint('enter', 'new task') + hint('mod+k', 'commands') + hint('?', 'shortcuts');
+            } else {
+                html = hint('enter', 'new') + hint('shift+enter', 'subtask') + hint('tab', 'indent') +
+                       hint('e', 'rename') + hint('d', 'describe') +
+                       (selectedNode.isLeaf ? hint('x', 'done') : hint('space', 'fold')) +
+                       hint('del', 'delete') + hint('mod+k', 'commands') + hint('?', 'help');
+            }
+            hints.innerHTML = html;
+
+            if (selectedNode && selectedNode !== taskList && containsNode(taskList, selectedNode)) {
+                const names = [];
+                let n = selectedNode;
+                while (n && n !== taskList) { names.unshift(n.name || 'New task'); n = findParent(taskList, n); }
+                const last = names.pop();
+                crumb.innerHTML = names.map(escapeHtml).join(' › ') + (names.length ? ' › ' : '') + `<b>${escapeHtml(last)}</b>`;
+            } else {
+                crumb.textContent = '';
             }
         }
 
+        function escapeHtml(s) {
+            return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        // ------------------------------------------------------------------
+        // Help
+        // ------------------------------------------------------------------
+        function renderHelp() {
+            document.getElementById('helpBody').innerHTML = SHORTCUTS.map(g => `
+                <div class="help-group">
+                    <h3>${g.group}</h3>
+                    ${g.items.map(([keys, label]) => `<div class="help-row"><span>${label}</span><span class="keys">${kbdAlt(keys)}</span></div>`).join('')}
+                </div>`).join('');
+        }
+
+        function isHelpOpen() { return document.getElementById('helpModal').classList.contains('visible'); }
+        function openHelpModal() { document.getElementById('helpModal').classList.add('visible'); }
         function closeHelpModal() {
-            const modal = document.getElementById('helpModal');
-            if (modal) {
-                modal.classList.remove('visible');
-            }
-            // Refocus the task list for keyboard navigation
-            setTimeout(() => document.getElementById('tasklist').focus(), 0);
+            document.getElementById('helpModal').classList.remove('visible');
+            focusList();
         }
 
-        // Close modal when clicking outside the content
         document.addEventListener('click', function(e) {
-            const modal = document.getElementById('helpModal');
-            if (modal && e.target === modal) {
-                closeHelpModal();
+            if (e.target.id === 'helpModal') closeHelpModal();
+            if (e.target.id === 'paletteOverlay') closePalette();
+        });
+
+        // ------------------------------------------------------------------
+        // Command palette
+        // ------------------------------------------------------------------
+        let paletteItems = [];
+        let paletteFiltered = [];
+        let paletteIndex = 0;
+
+        function getCommands() {
+            const cmds = [];
+            const add = (label, keys, fn, group = '') => cmds.push({ label, keys, fn, group });
+            const hasTask = selectedNode && selectedNode !== taskList;
+
+            add('New task below', 'enter', () => insertNew('sibling'), 'Task');
+            add('New subtask', 'shift+enter', () => insertNew('child'), 'Task');
+            if (hasTask) {
+                add('Rename task', 'e', () => startEdit(selectedNode, 'name'), 'Task');
+                add('Edit description', 'd', () => startEdit(selectedNode, 'desc'), 'Task');
+                add('Delete task', 'del', () => removeChild(selectedNode), 'Task');
+                add('Mark as new', '1', () => setStatus(selectedNode, 'new'), 'Status');
+                add('Mark as in progress', '2', () => setStatus(selectedNode, 'in-progress'), 'Status');
+                add('Mark as done', '3', () => setStatus(selectedNode, 'done'), 'Status');
+                add('Indent', 'tab', indentSelected, 'Task');
+                add('Outdent', 'shift+tab', outdentSelected, 'Task');
+                add('Move up', 'alt+up', moveNodeUp, 'Task');
+                add('Move down', 'alt+down', moveNodeDown, 'Task');
+            }
+            add('Collapse all', '', () => setAllCollapsed(true), 'View');
+            add('Expand all', '', () => setAllCollapsed(false), 'View');
+            add(viewMode === 'hierarchy' ? 'Switch to timeline' : 'Switch to outline', 'v',
+                () => setViewMode(viewMode === 'hierarchy' ? 'timeline' : 'hierarchy'), 'View');
+            add('Search', '/', () => document.getElementById('searchBox').focus(), 'View');
+            add('Toggle sidebar', 'mod+\\', toggleSidebar, 'View');
+            add('Undo', 'mod+z', undo, 'Edit');
+            add('Redo', 'mod+shift+z', redo, 'Edit');
+            add('New project', '', createNewProject, 'Project');
+            add('Rename project', '', focusProjectTitle, 'Project');
+            add('Delete project', '', () => deleteProject(activeProjectId), 'Project');
+            getProjects().filter(p => p.id !== activeProjectId).forEach(p =>
+                add(`Open project: ${p.name}`, '', () => switchProject(p.id), 'Project'));
+            add('Save snapshot', '', () => saveSnapshot(), 'Snapshot');
+            getSnapshots().slice().reverse().forEach(s =>
+                add(`Restore snapshot: ${s.name}`, '', () => restoreSnapshot(s.id), 'Snapshot'));
+            add('Export to JSON', '', exportToJson, 'File');
+            add('Import from JSON…', '', () => document.getElementById('importFile').click(), 'File');
+            add('Keyboard shortcuts', '?', openHelpModal, 'Help');
+            return cmds;
+        }
+
+        function openPalette() {
+            if (editing) commitEdit();
+            paletteItems = getCommands();
+            const input = document.getElementById('paletteInput');
+            input.value = '';
+            document.getElementById('paletteOverlay').classList.add('visible');
+            filterPalette();
+            input.focus();
+        }
+
+        function closePalette() {
+            document.getElementById('paletteOverlay').classList.remove('visible');
+            focusList();
+        }
+
+        function isPaletteOpen() { return document.getElementById('paletteOverlay').classList.contains('visible'); }
+
+        function filterPalette() {
+            const q = document.getElementById('paletteInput').value.toLowerCase().trim();
+            const words = q.split(/\s+/).filter(Boolean);
+            paletteFiltered = paletteItems.filter(c => {
+                const hay = (c.label + ' ' + c.group).toLowerCase();
+                return words.every(w => hay.includes(w));
+            });
+            paletteIndex = 0;
+            renderPalette();
+        }
+
+        function renderPalette() {
+            const list = document.getElementById('paletteList');
+            if (!paletteFiltered.length) {
+                list.innerHTML = '<div class="cmd-empty">No matching commands</div>';
+                return;
+            }
+            list.innerHTML = paletteFiltered.map((c, i) => `
+                <div class="cmd${i === paletteIndex ? ' active' : ''}" data-i="${i}">
+                    <span class="label">${escapeHtml(c.label)}</span>
+                    <span class="group">${c.group}</span>
+                    ${c.keys ? `<span>${kbd(c.keys)}</span>` : ''}
+                </div>`).join('');
+            list.querySelectorAll('.cmd').forEach(el => {
+                el.onmousemove = () => {
+                    const i = +el.dataset.i;
+                    if (i !== paletteIndex) { paletteIndex = i; renderPalette(); }
+                };
+                el.onclick = () => runPaletteCommand(+el.dataset.i);
+            });
+            const active = list.querySelector('.cmd.active');
+            if (active) active.scrollIntoView({ block: 'nearest' });
+        }
+
+        function runPaletteCommand(i) {
+            const cmd = paletteFiltered[i];
+            if (!cmd) return;
+            closePalette();
+            cmd.fn();
+        }
+
+        document.getElementById('paletteInput').addEventListener('input', filterPalette);
+        document.getElementById('paletteInput').addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowDown' || (e.ctrlKey && e.key === 'n')) {
+                e.preventDefault();
+                paletteIndex = Math.min(paletteFiltered.length - 1, paletteIndex + 1);
+                renderPalette();
+            } else if (e.key === 'ArrowUp' || (e.ctrlKey && e.key === 'p')) {
+                e.preventDefault();
+                paletteIndex = Math.max(0, paletteIndex - 1);
+                renderPalette();
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                runPaletteCommand(paletteIndex);
+            } else if (e.key === 'Escape' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k')) {
+                e.preventDefault();
+                closePalette();
             }
         });
+
+        // ------------------------------------------------------------------
+        // Sidebar
+        // ------------------------------------------------------------------
+        function toggleSidebar() {
+            const collapsed = document.body.classList.toggle('sidebar-collapsed');
+            localStorage.setItem('stepwise_sidebar', collapsed ? 'collapsed' : 'open');
+            focusList();
+        }
+
+        // ------------------------------------------------------------------
         // localStorage persistence
+        // ------------------------------------------------------------------
         function loadSavedState() {
             const saved = localStorage.getItem(currentKey());
             if (saved) {
                 try {
-                    taskList = convertToNode(JSON.parse(saved));
-                    updateParentStatuses(taskList);
+                    taskList = loadTree(JSON.parse(saved));
                 } catch (e) { /* ignore corrupt data */ }
             }
         }
 
+        // ------------------------------------------------------------------
         // Snapshots
+        // ------------------------------------------------------------------
         function getSnapshots() {
             try {
                 return JSON.parse(localStorage.getItem(snapshotsKey()) || '[]');
@@ -1919,6 +2355,8 @@
             localStorage.setItem(snapshotsKey(), JSON.stringify(snapshots));
             input.value = '';
             renderSnapshotList();
+            toast(`Snapshot “${name}” saved`);
+            focusList();
         }
 
         function deleteSnapshot(id) {
@@ -1930,12 +2368,13 @@
         function restoreSnapshot(id) {
             const snapshot = getSnapshots().find(s => s.id === id);
             if (!snapshot) return;
-            taskList = convertToNode(JSON.parse(snapshot.data));
-            updateParentStatuses(taskList);
+            taskList = loadTree(JSON.parse(snapshot.data));
             selectedNode = null;
             saveState();
             renderView();
             renderSnapshotList();
+            focusList();
+            toast(`Restored “${snapshot.name}”`, { label: 'Undo', fn: undo });
         }
 
         function formatSnapshotDate(iso) {
@@ -1948,24 +2387,22 @@
             if (!container) return;
             const snapshots = getSnapshots().slice().reverse();
             if (!snapshots.length) {
-                container.innerHTML = '<div style="color:#6c757d; font-size:11px; padding:4px 0;">No snapshots yet</div>';
+                container.innerHTML = '<div class="side-empty">No snapshots yet</div>';
                 return;
             }
             container.innerHTML = snapshots.map(s => `
-                <div class="snapshot-item">
-                    <div class="snapshot-info">
-                        <span class="snapshot-name" title="${s.name}">${s.name}</span>
-                        <span class="snapshot-meta">${formatSnapshotDate(s.date)} &middot; ${s.taskCount} task${s.taskCount !== 1 ? 's' : ''}</span>
-                    </div>
-                    <div class="snapshot-actions">
-                        <button onclick="restoreSnapshot(${s.id})" title="Restore">↩</button>
-                        <button onclick="deleteSnapshot(${s.id})" title="Delete">🗑</button>
-                    </div>
+                <div class="side-item snapshot-item" title="Click to restore" onclick="restoreSnapshot(${s.id})">
+                    <span class="label">${escapeHtml(s.name)}
+                        <span class="meta">${formatSnapshotDate(s.date)} · ${s.taskCount} task${s.taskCount !== 1 ? 's' : ''}</span>
+                    </span>
+                    <button class="x" title="Delete snapshot" onclick="event.stopPropagation(); deleteSnapshot(${s.id})">×</button>
                 </div>
             `).join('');
         }
 
-        // Project management
+        // ------------------------------------------------------------------
+        // Projects
+        // ------------------------------------------------------------------
         function getProjects() {
             try {
                 return JSON.parse(localStorage.getItem('stepwise_projects') || '[]');
@@ -1995,7 +2432,6 @@
         function initProjects() {
             const projects = getProjects();
             if (projects.length > 0) {
-                // Restore active project
                 const savedActive = localStorage.getItem('stepwise_active_project');
                 const found = projects.find(p => String(p.id) === String(savedActive));
                 activeProjectId = found ? found.id : projects[0].id;
@@ -2022,228 +2458,255 @@
             }
         }
 
+        function projectProgress(id) {
+            try {
+                const raw = id === activeProjectId ? null : localStorage.getItem(`stepwise_proj_${id}_current`);
+                const root = id === activeProjectId ? taskList : (raw ? loadTree(JSON.parse(raw)) : null);
+                if (!root || !root.children.length) return '';
+                return root.calculateCompletionPercentage() + '%';
+            } catch (e) { return ''; }
+        }
+
         function renderProjectSelect() {
-            const select = document.getElementById('projectSelect');
-            if (!select) return;
+            const list = document.getElementById('projectList');
+            if (!list) return;
             const projects = getProjects();
-            select.innerHTML = projects.map(p =>
-                `<option value="${p.id}"${p.id === activeProjectId ? ' selected' : ''}>${p.name}</option>`
-            ).join('');
-        }
-
-        function createNewProject() {
-            const name = prompt('Project name:', 'New Project');
-            if (!name || !name.trim()) return;
-            const id = Date.now();
-            const projects = getProjects();
-            projects.push({ id, name: name.trim(), lastModified: new Date().toISOString() });
-            saveProjects(projects);
-            activeProjectId = id;
-            localStorage.setItem('stepwise_active_project', id);
-            taskList = new Node('Root', false);
-            history = [];
-            historyIndex = -1;
-            selectedNode = taskList;
-            saveState();
-            renderView();
-            renderProjectSelect();
-            renderSnapshotList();
-        }
-
-        function renameCurrentProject() {
-            const current = getActiveProjectName();
-            const name = prompt('New project name:', current);
-            if (!name || !name.trim()) return;
-            const projects = getProjects();
-            const project = projects.find(p => p.id === activeProjectId);
-            if (project) {
-                project.name = name.trim();
-                saveProjects(projects);
-                renderProjectSelect();
+            list.innerHTML = '';
+            projects.forEach(p => {
+                const item = document.createElement('div');
+                item.className = 'side-item' + (p.id === activeProjectId ? ' active' : '');
+                item.onclick = () => switchProject(p.id);
+                const label = document.createElement('span');
+                label.className = 'label';
+                label.textContent = p.name;
+                const trail = document.createElement('span');
+                trail.className = 'trail';
+                trail.textContent = projectProgress(p.id);
+                const x = document.createElement('button');
+                x.className = 'x';
+                x.title = 'Delete project';
+                x.textContent = '×';
+                x.onclick = (e) => { e.stopPropagation(); deleteProject(p.id); };
+                item.append(label, trail, x);
+                list.appendChild(item);
+            });
+            const title = document.getElementById('projectTitle');
+            if (document.activeElement !== title) {
+                title.value = getActiveProjectName();
+                title.size = Math.max(8, title.value.length + 1);
             }
         }
 
-        function deleteCurrentProject() {
-            const name = getActiveProjectName();
-            if (!confirm(`Delete project "${name}"? This cannot be undone.`)) return;
-            localStorage.removeItem(currentKey());
-            localStorage.removeItem(snapshotsKey());
-            let projects = getProjects().filter(p => p.id !== activeProjectId);
-            if (projects.length === 0) {
-                const id = Date.now();
-                projects = [{ id, name: 'Default', lastModified: new Date().toISOString() }];
-            }
-            saveProjects(projects);
-            activeProjectId = projects[0].id;
-            localStorage.setItem('stepwise_active_project', activeProjectId);
+        function resetForProject() {
+            editing = null;
+            clearSearch();
             taskList = new Node('Root', false);
             history = [];
             historyIndex = -1;
             loadSavedState();
-            selectedNode = taskList;
+            selectedNode = null;
             saveState();
             renderView();
             renderProjectSelect();
             renderSnapshotList();
+        }
+
+        function createNewProject() {
+            const projects = getProjects();
+            let name = 'Untitled project';
+            for (let n = 2; projects.some(p => p.name === name); n++) name = `Untitled project ${n}`;
+            const id = Date.now();
+            projects.push({ id, name, lastModified: new Date().toISOString() });
+            saveProjects(projects);
+            activeProjectId = id;
+            localStorage.setItem('stepwise_active_project', id);
+            resetForProject();
+            focusProjectTitle();
+        }
+
+        function focusProjectTitle() {
+            const title = document.getElementById('projectTitle');
+            title.focus();
+            title.select();
+        }
+
+        function renameCurrentProject(name) {
+            const projects = getProjects();
+            const project = projects.find(p => p.id === activeProjectId);
+            if (project && name && name.trim() && name.trim() !== project.name) {
+                project.name = name.trim();
+                saveProjects(projects);
+            }
+            renderProjectSelect();
+        }
+
+        function deleteCurrentProject() { deleteProject(activeProjectId); }
+
+        function deleteProject(id) {
+            const project = getProjects().find(p => p.id === id);
+            if (!project) return;
+            if (!confirm(`Delete project “${project.name}” and its snapshots? This cannot be undone.`)) return;
+            localStorage.removeItem(`stepwise_proj_${id}_current`);
+            localStorage.removeItem(`stepwise_proj_${id}_snapshots`);
+            let projects = getProjects().filter(p => p.id !== id);
+            if (projects.length === 0) {
+                projects = [{ id: Date.now(), name: 'Default', lastModified: new Date().toISOString() }];
+            }
+            saveProjects(projects);
+            if (id === activeProjectId) {
+                activeProjectId = projects[0].id;
+                localStorage.setItem('stepwise_active_project', activeProjectId);
+                resetForProject();
+            } else {
+                renderProjectSelect();
+            }
+            focusList();
         }
 
         function switchProject(id) {
             id = typeof id === 'string' ? parseInt(id, 10) : id;
-            if (id === activeProjectId) return;
+            if (id === activeProjectId) { focusList(); return; }
+            if (editing) commitEdit();
             activeProjectId = id;
             localStorage.setItem('stepwise_active_project', id);
-            taskList = new Node('Root', false);
-            history = [];
-            historyIndex = -1;
-            loadSavedState();
-            selectedNode = taskList;
-            saveState();
-            renderView();
-            renderProjectSelect();
-            renderSnapshotList();
+            resetForProject();
+            focusList();
         }
 
-        // Keyboard shortcuts
-        document.addEventListener('keydown', function(e) {
-            // ESC - Close help modal
-            if (e.key === 'Escape') {
-                const modal = document.getElementById('helpModal');
-                if (modal && modal.classList.contains('visible')) {
+        (function wireProjectTitle() {
+            const title = document.getElementById('projectTitle');
+            title.addEventListener('input', () => { title.size = Math.max(8, title.value.length + 1); });
+            title.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') { e.preventDefault(); title.blur(); }
+                else if (e.key === 'Escape') { e.preventDefault(); title.value = getActiveProjectName(); title.blur(); }
+            });
+            title.addEventListener('blur', () => {
+                renameCurrentProject(title.value);
+                focusList();
+            });
+        })();
+
+        (function wireSearch() {
+            const box = document.getElementById('searchBox');
+            box.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
                     e.preventDefault();
-                    closeHelpModal();
-                    return;
+                    box.value = '';
+                    searchNodes();
+                    focusList();
+                } else if (e.key === 'Enter' || e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    focusList();
                 }
-            }
+            });
+        })();
 
-            // Ctrl+H - Open help modal
-            if (e.ctrlKey && e.key === 'h') {
-                e.preventDefault();
-                openHelpModal();
-                return;
-            }
-
-            // Ignore if typing in an input or textarea
-            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') {
-                return;
-            }
-
-            // Ctrl+Z - Undo
-            if (e.ctrlKey && e.key === 'z') {
-                e.preventDefault();
-                undo();
-            }
-            // Ctrl+Y - Redo
-            else if (e.ctrlKey && e.key === 'y') {
-                e.preventDefault();
-                redo();
-            }
-            // Ctrl+F - Focus search
-            else if (e.ctrlKey && e.key === 'f') {
-                e.preventDefault();
-                document.getElementById('searchBox').focus();
-            }
-            // Enter - Add child node
-            else if (e.key === 'Enter' && selectedNode) {
-                e.preventDefault();
-                addNode();
-            }
-            // F2 - Rename node
-            else if (e.key === 'F2' && selectedNode) {
-                e.preventDefault();
-                renameNode();
-            }
-            // Delete - Remove node
-            else if (e.key === 'Delete' && selectedNode) {
-                e.preventDefault();
-                removeNode();
-            }
-            // Ctrl+Shift+Up - Move node up in sibling list
-            else if (e.ctrlKey && e.shiftKey && e.key === 'ArrowUp' && selectedNode) {
-                e.preventDefault();
-                moveNodeUp();
-            }
-            // Ctrl+Shift+Down - Move node down in sibling list
-            else if (e.ctrlKey && e.shiftKey && e.key === 'ArrowDown' && selectedNode) {
-                e.preventDefault();
-                moveNodeDown();
-            }
-            // Ctrl+Shift+Home - Move node to first position
-            else if (e.ctrlKey && e.shiftKey && e.key === 'Home' && selectedNode) {
-                e.preventDefault();
-                moveNodeToFirst();
-            }
-            // Ctrl+Shift+End - Move node to last position
-            else if (e.ctrlKey && e.shiftKey && e.key === 'End' && selectedNode) {
-                e.preventDefault();
-                moveNodeToLast();
-            }
-            // Arrow Up - Navigate to previous sibling
-            else if (e.key === 'ArrowUp' && selectedNode) {
-                e.preventDefault();
-                navigateToPreviousSibling();
-            }
-            // Arrow Down - Navigate to next sibling
-            else if (e.key === 'ArrowDown' && selectedNode) {
-                e.preventDefault();
-                navigateToNextSibling();
-            }
-            // Arrow Left - Navigate to parent (out of depth level)
-            else if (e.key === 'ArrowLeft' && selectedNode) {
-                e.preventDefault();
-                navigateToParent();
-            }
-            // Arrow Right - Navigate to first child (into depth level)
-            else if (e.key === 'ArrowRight' && selectedNode) {
-                e.preventDefault();
-                navigateToFirstChild();
-            }
-            // Space - Toggle expand/collapse for nodes with children
-            else if (e.key === ' ' && selectedNode) {
-                e.preventDefault();
-                if (!selectedNode.isLeaf && selectedNode.children.length > 0) {
-                    selectedNode.collapsed = !selectedNode.collapsed;
+        // Dropping below the last row moves a task to the top level
+        (function wireRootDrop() {
+            const list = document.getElementById('tasklist');
+            list.addEventListener('dragover', (e) => {
+                if (draggedNode && e.target === list) e.preventDefault();
+                handleDragAutoScroll(e);
+            });
+            list.addEventListener('drop', (e) => {
+                stopAutoScroll();
+                if (draggedNode && e.target === list) {
+                    e.preventDefault();
+                    const node = draggedNode;
+                    const parent = findParent(taskList, node);
+                    parent.children.splice(parent.children.indexOf(node), 1);
+                    makeLeafIfEmpty(parent);
+                    taskList.children.push(node);
+                    updateParentStatuses(taskList);
+                    selectedNode = node;
+                    saveState();
                     renderView();
                 }
-            }
-            // 1 - Set status to 'new' (only for leaf nodes)
-            else if (e.key === '1' && selectedNode && selectedNode.isLeaf) {
-                e.preventDefault();
-                selectedNode.status = 'new';
-                updateParentStatuses(taskList);
-                saveState();
-                renderView();
-            }
-            // 2 - Set status to 'in-progress' (only for leaf nodes)
-            else if (e.key === '2' && selectedNode && selectedNode.isLeaf) {
-                e.preventDefault();
-                selectedNode.status = 'in-progress';
-                updateParentStatuses(taskList);
-                saveState();
-                renderView();
-            }
-            // 3 - Set status to 'done' (only for leaf nodes)
-            else if (e.key === '3' && selectedNode && selectedNode.isLeaf) {
-                e.preventDefault();
-                selectedNode.status = 'done';
-                updateParentStatuses(taskList);
-                saveState();
-                renderView();
-            }
-        });
+            });
+        })();
 
-        window.onload = function() {
-            if (!document.getElementById('tasklist')) {
-                console.error('Task list container not found on page load');
+        // ------------------------------------------------------------------
+        // Keyboard
+        // ------------------------------------------------------------------
+        document.addEventListener('keydown', function(e) {
+            const key = e.key;
+            const lower = key.length === 1 ? key.toLowerCase() : key;
+            const mod = e.metaKey || e.ctrlKey;
+
+            if (isPaletteOpen()) return; // palette input handles its own keys
+
+            if (isHelpOpen()) {
+                if (key === 'Escape' || key === '?' || (e.ctrlKey && lower === 'h')) {
+                    e.preventDefault();
+                    closeHelpModal();
+                }
                 return;
             }
-            initProjects(); // initialize projects, migrate old data, load active project state
-            selectedNode = taskList; // Set initial selection to root node
-            saveState(); // Save initial state
+
+            if (mod && lower === 'k') { e.preventDefault(); openPalette(); return; }
+            if (e.ctrlKey && lower === 'h') { e.preventDefault(); openHelpModal(); return; }
+            if (mod && key === '\\') { e.preventDefault(); toggleSidebar(); return; }
+
+            const t = e.target;
+            if (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable) return;
+            if (editing) return;
+
+            const n = selectedNode;
+            const hasTask = n && n !== taskList;
+            const handled = () => e.preventDefault();
+
+            // Modifier shortcuts
+            if (mod && !e.shiftKey && lower === 'z') { handled(); undo(); }
+            else if (mod && ((e.shiftKey && lower === 'z') || lower === 'y')) { handled(); redo(); }
+            else if (mod && lower === 'f') { handled(); document.getElementById('searchBox').focus(); }
+            else if (((mod && e.shiftKey) || e.altKey) && key === 'ArrowUp') { handled(); moveNodeUp(); }
+            else if (((mod && e.shiftKey) || e.altKey) && key === 'ArrowDown') { handled(); moveNodeDown(); }
+            else if (mod && e.shiftKey && key === 'Home') { handled(); moveNodeToFirst(); }
+            else if (mod && e.shiftKey && key === 'End') { handled(); moveNodeToLast(); }
+            else if (mod || e.altKey) { return; } // leave other browser shortcuts alone
+
+            // Plain keys
+            else if (key === 'Enter') { handled(); insertNew(e.shiftKey ? 'child' : 'sibling'); }
+            else if (key === 'Tab') { handled(); e.shiftKey ? outdentSelected() : indentSelected(); }
+            else if (key === 'ArrowUp' || lower === 'k') { handled(); moveSelection(-1); }
+            else if (key === 'ArrowDown' || lower === 'j') { handled(); moveSelection(1); }
+            else if (key === 'ArrowLeft' || lower === 'h') { handled(); navigateLeft(); }
+            else if (key === 'ArrowRight' || lower === 'l') { handled(); navigateRight(); }
+            else if (key === 'Home') { handled(); selectEdge(false); }
+            else if (key === 'End') { handled(); selectEdge(true); }
+            else if (key === ' ') { handled(); toggleCollapse(); }
+            else if (key === '/') { handled(); document.getElementById('searchBox').focus(); }
+            else if (key === '?') { handled(); openHelpModal(); }
+            else if (lower === 'v') { handled(); setViewMode(viewMode === 'hierarchy' ? 'timeline' : 'hierarchy'); }
+            else if (!hasTask) { return; }
+            else if (key === 'F2' || lower === 'e') { handled(); startEdit(n, 'name'); }
+            else if (lower === 'd') { handled(); startEdit(n, 'desc'); }
+            else if (key === 'Delete' || key === 'Backspace') { handled(); removeChild(n); }
+            else if (key === '1') { handled(); setStatus(n, 'new'); }
+            else if (key === '2') { handled(); setStatus(n, 'in-progress'); }
+            else if (key === '3') { handled(); setStatus(n, 'done'); }
+            else if (lower === 'x') { handled(); setStatus(n, n.status === 'done' ? 'new' : 'done'); }
+        });
+
+        // Keyboard hints in static markup
+        document.querySelectorAll('[data-keys]').forEach(el => { el.textContent = el.dataset.keys.split('+').map(k => KEY_LABELS[k] || k.toUpperCase()).join(''); });
+
+        window.onload = function() {
+            if (localStorage.getItem('stepwise_sidebar') === 'collapsed') document.body.classList.add('sidebar-collapsed');
+            const savedView = localStorage.getItem('stepwise_view');
+            if (savedView === 'timeline' || savedView === 'hierarchy') {
+                viewMode = savedView;
+                document.getElementById('hierarchyViewBtn').classList.toggle('active', viewMode === 'hierarchy');
+                document.getElementById('timelineViewBtn').classList.toggle('active', viewMode === 'timeline');
+            }
+            initProjects();
+            selectedNode = null;
+            saveState();
+            renderHelp();
             renderView();
             renderProjectSelect();
             renderSnapshotList();
-            // Focus the task list div so keyboard events work
-            document.getElementById('tasklist').focus();
+            focusList();
         };
     </script>
 </body>
